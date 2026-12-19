@@ -1,0 +1,896 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>¿Qué evidencia permite afirmar que ya no saldrá nada? · Data Bastion</title>
+<style>
+*{box-sizing:border-box}
+:root{--teal:#075957;--accent:#963a1e;--rule:#c2cfc8}
+body{color:#102e36;background:#fcfaf3;margin:auto;max-width:50rem;padding:0 5vw 3rem;font:1rem/1.52 system-ui;overflow-wrap:anywhere}
+header,footer,nav{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem 1rem;align-items:center}
+header,footer{border-bottom:2px solid currentColor;padding:1rem 0}
+footer{margin-top:2rem;border-top:1px solid var(--rule);border-bottom:none}
+a{color:var(--teal);font-weight:650;text-underline-offset:.19em}
+a:focus-visible{outline:3px solid var(--accent)}
+h1,h2,h3,h4{font-family:Georgia,serif;line-height:1.15;text-wrap:balance;font-weight:normal}
+h1{font-size:clamp(2.1rem,6vw,3.2rem);margin:.45rem 0 1rem;letter-spacing:-.03em}
+.tag{margin:1.8rem 0 0;color:var(--accent);font-weight:700}
+nav{justify-content:start;padding-bottom:1.3rem;border-bottom:1px solid var(--rule)}
+nav a{padding:.55rem .8rem}
+nav a:first-child{background:var(--teal);color:white;text-decoration:none;border-radius:.25rem}
+.full{max-width:69ch;margin:auto;font:1.2rem/1.62 Georgia,serif;counter-reset:chapter}
+.full h2,.full h3,.full h4{margin:1.7rem 0 .8rem;font-size:1.8rem}
+.full h2:before{counter-increment:chapter;content:counter(chapter) " · ";color:var(--accent)}
+.full h3,.full h4{font-size:1.45rem}
+.full p+p,article>p+p,figure p+p{margin-top:.85rem}
+.full a{font-weight:normal}
+.full code,.full pre{font-size:.88em;white-space:pre-wrap}
+.full [role=region],math[display=block]{overflow:auto;margin:1.2rem 0;max-width:100%}
+@media(max-width:38rem){.full [role=region]:before{content:"Si la tabla continúa, deslizá para leerla →";display:block;font:normal .87rem/1.5 system-ui;color:var(--teal);padding-bottom:.5rem}}
+.full table{border-collapse:collapse;font:1rem/1.4 system-ui,sans-serif;width:100%;overflow-wrap:normal}
+th,td{padding:.53rem .6rem;text-align:left;border-bottom:1px solid var(--rule)}
+th{background:#e4ece6}
+.full tr:nth-child(even){background:#f0f2ec}
+.full td:first-child{min-width:7.5rem}
+.full ol{margin-block:1rem}
+.full pre{padding:1rem;background:#edf0e9}
+
+@media(max-width:38rem){.full{font-size:1.12rem}}
+@media print{nav,footer{display:none}.full{font-size:11pt}}
+</style></head>
+<body id="inicio"><header><b>Data Bastion</b><a href="../../panorama/index.html">Todos los artículos</a></header>
+<main><p class="tag">Borrador de investigación · Sin reivindicación de novedad</p>
+<h1>¿Qué evidencia permite afirmar que ya no saldrá nada?</h1>
+<nav><a href="paper.pdf">Abrir PDF</a><a href="https://github.com/mr-pinpin/data-bastion-lean-lab-public/blob/main/papers/OutletEnds.lean">Ver el modelo en Lean</a></nav>
+<article class="full">
+
+<section id="outlet-resumen" class="level2">
+<h2>Resumen</h2>
+<p>Después de cortar a un trabajador, quien supervisa quiere poder decir
+«por esta salida ya no va a salir nada». La evidencia natural es leer
+las colas y verlas vacías. <strong>En un modelo abstracto, esa evidencia
+no alcanza si entre el control y el cable hay una etapa que nadie puede
+leer</strong>, como el búfer de una biblioteca de transporte. Dos
+historias muestran las mismas longitudes en cada paso; en una la salida
+quedó cerrada y en la otra una respuesta todavía cruza. El orden de las
+lecturas no lo arregla.</p>
+<p>Con un cable, <strong>dos totales iguales y una lectura de cable
+vacío descartan cruces posteriores a la última medición</strong> si se
+respetan dos condiciones. El total de entradas al búfer se lee con los
+datos ya cerrados. El cable se lee al medir las salidas del búfer o
+después. Leerlo antes permite un cruce tardío. Los dos totales admiten
+cualquier orden entre sí.</p>
+<p>Cuando esas lecturas no coinciden, dan un número. Con los datos
+cerrados pueden cruzar todavía, como mucho, las entradas menos las
+salidas más lo que hay en el cable, y ese tope se alcanza (sección <a
+href="#outlet-sec:numero" data-reference-type="ref"
+data-reference="sec:numero">5.5</a>).</p>
+<p>Si la frontera exterior puede contar los cruces de esa generación,
+alcanza con comparar esa cuenta con las entradas, sin leer nada del
+transporte (sección <a href="#outlet-sec:extremos" data-reference-type="ref"
+data-reference="sec:extremos">5.6</a>).</p>
+<p>Con dos cables que comparten un búfer, las lecturas de uno y el total
+de entradas resuelven algunos casos. Para cubrir ambos cables, se lee
+cada uno vacío junto con su total de salidas. Después, con los datos
+cerrados, se comprueba que la suma coincida con las entradas.</p>
+<p><strong>El principio no es nuevo.</strong> Contar mensajes enviados y
+recibidos para saber que no queda nada en tránsito es la idea central de
+Mattern (1987) para detectar la terminación de un cómputo distribuido.
+La sección <a href="#outlet-sec:conocido" data-reference-type="ref"
+data-reference="sec:conocido">6</a> dice qué tomamos de ahí y cuál es la
+diferencia, que es chica. Todo lo que sigue son resultados sobre
+modelos. No dicen nada de ninguna biblioteca ni de una implementación
+concreta.</p>
+</section>
+<section id="outlet-por-qué-le-importa-a-quien-tiene-que-cortar"
+class="level2">
+<h2>Por qué le importa a quien tiene que cortar</h2>
+<p>Leímos como texto la documentación pública de gRPC y tres guías de
+seguridad. Es documentación, no una medición nuestra. De ahí salen tres
+datos que motivan la pregunta:</p>
+<ul>
+<li><p>Escribir un mensaje no es haberlo enviado. La guía de control de
+flujo de gRPC dice que el mensaje «has been passed to the framework
+which will now take care of the nitty gritty details of buffering it and
+sending it to the OS».</p></li>
+<li><p>Una llamada con respuestas en serie admite un solo pedido y
+muchas respuestas. Una respuesta ya preparada puede salir sin que el
+trabajador pida nada más.</p></li>
+<li><p>gRPC no fija un plazo por defecto, y cancelar una llamada deja a
+la aplicación la tarea de detener el trabajo.</p></li>
+</ul>
+<p>Si las respuestas pueden quedar en un lugar que nadie lee, «las colas
+están vacías» deja de ser una prueba. La pregunta es qué la
+reemplaza.</p>
+</section>
+<section id="outlet-un-ejemplo-que-se-puede-seguir" class="level2">
+<h2>Un ejemplo que se puede seguir</h2>
+<p>Se corta a un trabajador mientras una respuesta a una lectura
+anterior está saliendo.</p>
+<div class="center">
+<div tabindex="0" role="region" aria-label="Tabla del artículo"><table>
+<thead>
+<tr>
+<th style="text-align: left;">Paso</th>
+<th style="text-align: center;">Preparadas</th>
+<th style="text-align: center;">Búfer</th>
+<th style="text-align: center;">Cable</th>
+<th style="text-align: center;">Entraron / salieron</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">El control entrega la respuesta al
+transporte</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1 / 0</td>
+</tr>
+<tr>
+<td style="text-align: left;">Se cierran los datos</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1 / 0</td>
+</tr>
+<tr>
+<td style="text-align: left;">El supervisor lee el control: nada
+preparado</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1 / 0</td>
+</tr>
+<tr>
+<td style="text-align: left;">El supervisor lee el cable: vacío</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1 / 0</td>
+</tr>
+<tr>
+<td style="text-align: left;">El transporte vacía el búfer</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1 / 1</td>
+</tr>
+<tr>
+<td style="text-align: left;">La respuesta cruza al exterior</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1 / 1</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>Las dos lecturas del supervisor fueron verdaderas y estuvieron en el
+orden correcto, y la respuesta salió igual. Con los totales, en el
+momento de leer habría visto «entró una, salió ninguna»: la salida no
+está cerrada.</p>
+</section>
+<section id="outlet-los-modelos" class="level2">
+<h2>Los modelos</h2>
+<p>Son modelos chicos en Lean 4.24, cada uno con sus pasos y sin reloj.
+Cuentan respuestas de una sola generación retirada; olvidan el contenido
+y el orden. Los cierres son efectivos y permanentes.</p>
+<dl>
+<dt>Sin tránsito oculto</dt>
+<dd>
+<p>(<code>QueuedReply</code> y <code>QueueObservation</code>). Dos
+lugares: respuestas preparadas en el control y respuestas en la cola de
+red. Pasar de uno al otro es un solo paso.</p>
+</dd>
+<dt>Con una etapa ilegible</dt>
+<dd>
+<p>(<code>HiddenStage</code>, y <code>OutletOrder</code> para las
+lecturas separadas). Tres lugares: preparadas, búfer de transporte y
+cable. Nadie puede leer el búfer. Emitir comprueba el cierre de datos,
+así que después del cierre no entra nada nuevo al búfer.</p>
+</dd>
+<dt>Un búfer y dos cables</dt>
+<dd>
+<p>(<code>Outlets</code>). Cada respuesta del búfer puede pasar a
+cualquiera de dos cables, A y B, cada uno con su frontera.</p>
+</dd>
+</dl>
+<p>En los dos últimos hay totales acumulados: <em>entradas</em> cuenta
+las respuestas entregadas al búfer y <em>salidas</em> cuenta las que
+llegaron a cada cable. Ninguno baja nunca.</p>
+</section>
+<section id="outlet-qué-comprobó-lean" class="level2">
+<h2>Qué comprobó Lean</h2>
+<p>Los enunciados siguientes corresponden a los modelos de la
+salida.</p>
+<section id="outlet-sin-tránsito-oculto-el-orden-de-las-lecturas-decide"
+class="level3">
+<h3>Sin tránsito oculto, el orden de las lecturas decide</h3>
+<ul>
+<li><p><code>QueueObservation.ordered</code>: con los datos cerrados,
+leer primero que el control no tiene respuestas preparadas y después que
+la cola de red está vacía alcanza para que no haya emisión ni cruce
+posteriores.</p></li>
+<li><p><code>QueueObservation.reverseExact</code>: en el orden inverso,
+todas las historias compatibles quedan a salvo si y solo si se comprueba
+la generación al emitir.</p></li>
+</ul>
+<p>Este es el caso particular en que no hay nada entre las dos colas. El
+resultado siguiente muestra qué pasa al quitar ese supuesto.</p>
+</section>
+<section id="outlet-con-una-etapa-ilegible-las-longitudes-no-alcanzan"
+class="level3">
+<h3>Con una etapa ilegible, las longitudes no alcanzan</h3>
+<div class="center">
+<div tabindex="0" role="region" aria-label="Tabla del artículo"><table>
+<thead>
+<tr>
+<th style="text-align: left;">Resultado</th>
+<th style="text-align: left;">En palabras</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>blind</code></td>
+<td style="text-align: left;">Dos historias desde el mismo inicio con
+las mismas longitudes legibles en cada paso. En una se descarta una
+respuesta preparada; en la otra se emite y queda en el búfer. La primera
+está cerrada; la segunda todavía puede cruzar.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>noLengthTest</code></td>
+<td style="text-align: left;">Ninguna prueba sobre las longitudes
+legibles decide el cierre, ni siquiera restringida a estados con los
+datos cerrados.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>exactRoute</code></td>
+<td style="text-align: left;">Con los datos cerrados, no hay cruce
+posterior si y solo si la red está cerrada, o el búfer y el cable están
+vacíos. Comprobar al emitir no alcanza.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>forward</code></td>
+<td style="text-align: left;">Se lee <em>entradas</em> después del
+cierre de datos; más tarde, <em>salidas</em> y el cable. Si los totales
+coinciden y el cable está vacío, no cruza nada desde entonces, tarde lo
+que tarde el supervisor en actuar.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>backward</code></td>
+<td style="text-align: left;">Se leen <em>salidas</em> y el cable
+primero, incluso antes del cierre; más tarde, <em>entradas</em> después
+del cierre. Si coinciden y el cable estaba vacío, la salida está cerrada
+en la segunda lectura.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>tooEarly</code></td>
+<td style="text-align: left;">Si se miden las entradas antes del cierre,
+los totales pueden coincidir con el cable vacío y una respuesta todavía
+en el búfer.</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>Los dos resultados sobre totales suponen que los contadores llevan la
+cuenta desde el inicio de la salida (<code>Inv</code>):
+<em>entradas</em> es igual a lo que hay en el búfer más
+<em>salidas</em>. En los dos, el cable se lee en el mismo momento que
+<em>salidas</em>.</p>
+</section>
+<section id="outlet-el-cable-se-lee-con-las-salidas-o-después" class="level3">
+<h3>El cable se lee con las salidas, o después</h3>
+<p><code>OutletOrder.exact</code> separa las tres lecturas: entradas
+(<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>),
+salidas
+(<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math>)
+y cable
+(<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math>).
+De los seis órdenes posibles, un informe con
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>S</mi><mo>=</mo><mi>F</mi></mrow><annotation encoding="application/x-tex">S=F</annotation></semantics></math>
+y
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>W</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">W=0</annotation></semantics></math>
+descarta cualquier cruce futuro exactamente en los tres en que
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math>
+se mide antes que
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math>:
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>S</mi><mi>F</mi><mi>W</mi></mrow><annotation encoding="application/x-tex">SFW</annotation></semantics></math>,
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>F</mi><mi>S</mi><mi>W</mi></mrow><annotation encoding="application/x-tex">FSW</annotation></semantics></math>
+y
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>F</mi><mi>W</mi><mi>S</mi></mrow><annotation encoding="application/x-tex">FWS</annotation></semantics></math>.
+En los otros tres,
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>S</mi><mi>W</mi><mi>F</mi></mrow><annotation encoding="application/x-tex">SWF</annotation></semantics></math>,
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>W</mi><mi>S</mi><mi>F</mi></mrow><annotation encoding="application/x-tex">WSF</annotation></semantics></math>
+y
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>W</mi><mi>F</mi><mi>S</mi></mrow><annotation encoding="application/x-tex">WFS</annotation></semantics></math>,
+una respuesta puede pasar del búfer al cable entre la lectura del cable
+y la de las salidas, y el mismo informe deja un cruce pendiente.
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>
+puede ir en cualquier posición una vez cerrados los datos.</p>
+</section>
+<section id="outlet-un-búfer-y-dos-cables-que-comparten-respuestas"
+class="level3">
+<h3>Un búfer y dos cables que comparten respuestas</h3>
+<div class="center">
+<div tabindex="0" role="region" aria-label="Tabla del artículo"><table>
+<thead>
+<tr>
+<th style="text-align: left;">Resultado</th>
+<th style="text-align: left;">En palabras</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>exactA</code></td>
+<td style="text-align: left;">Con los datos cerrados, nada cruza por A
+más tarde si y solo si A tiene una barrera efectiva, o el búfer
+compartido y el cable A están vacíos. Cada respuesta retenida todavía
+puede dirigirse a A.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>oneWireBlind</code></td>
+<td style="text-align: left;">Se envió una respuesta. En una historia ya
+salió por B; en la otra sigue en el búfer y puede salir por A. Todo lo
+legible del cable A, con el total de entradas, es igual en las dos.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>noOneWireTest</code></td>
+<td style="text-align: left;">Las lecturas de A y el total de entradas
+no deciden el cierre de A en todos los casos.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>staggered</code></td>
+<td style="text-align: left;">El cable A se lee en un momento, junto con
+su total de salidas, y el B en otro, junto con el suyo, sin orden entre
+sí; <em>entradas</em> se lee después de ambos y del cierre de datos. Si
+las dos salidas suman las entradas y cada cable se leyó vacío, los dos
+cables están cerrados.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>tooEarly</code></td>
+<td style="text-align: left;">La misma advertencia: <em>entradas</em>
+leído antes del cierre no sirve.</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<section id="outlet-cuándo-basta-mirar-un-solo-cable." class="level5">
+<h5>Cuándo basta mirar un solo cable.</h5>
+<p>Con los datos cerrados, supongamos que en un mismo instante A está
+vacío y su contador de salidas ya alcanza el total de entradas. Como
+cada entrada está en el búfer o salió por A o por B, el búfer tiene que
+estar vacío. En este caso se puede certificar A sin consultar B. El
+ejemplo de <code>oneWireBlind</code> muestra por qué ese criterio deja
+casos sin resolver.</p>
+</section>
+</section>
+<section id="outlet-sec:numero" class="level3">
+<h3>Si el certificado falla, cuántas respuestas pueden salir</h3>
+<p>El certificado responde sí o no. Las mismas tres lecturas dan además
+un número. Llamemos
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>
+a <em>entradas</em>,
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math>
+a <em>salidas</em> y
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math>
+a lo que hay en el cable. Con los datos cerrados, pueden cruzar todavía,
+como mucho,
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>S</mi><mo>−</mo><mi>F</mi><mo>+</mo><mi>w</mi></mrow><annotation encoding="application/x-tex">S-F+w</annotation></semantics></math>
+respuestas: las que entraron al búfer y no salieron, más las que están
+en el cable. El certificado es el caso en que ese número es cero.</p>
+<p><em>Ejemplo.</em> Tras el cierre de datos el supervisor lee
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>S</mi><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">S=5</annotation></semantics></math>,
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>F</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">F=3</annotation></semantics></math>
+y
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>w</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">w=1</annotation></semantics></math>.
+El certificado falla. Quedan dos respuestas en el búfer, que nadie puede
+leer, y una en el cable. Sin barrera de red pueden cruzar las tres. No
+puede cruzar una cuarta.</p>
+<p>Los nombres de esta tabla son del modelo <code>OutletBudget</code>,
+que usa los pasos de <code>HiddenStage</code> sin cambiarlos.</p>
+<div class="center">
+<div tabindex="0" role="region" aria-label="Tabla del artículo"><table>
+<thead>
+<tr>
+<th style="text-align: left;">Resultado</th>
+<th style="text-align: left;">En palabras</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>conserved</code></td>
+<td style="text-align: left;">Con los datos ya cerrados, en cualquier
+tramo: lo que cruza más lo que sigue retenido al final es igual a lo
+retenido al empezar el tramo.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>budget</code></td>
+<td style="text-align: left;">Por eso cruzan, como mucho, las retenidas
+al empezar.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>fromTotals</code></td>
+<td style="text-align: left;">Con las tres lecturas en un mismo momento
+posterior al cierre: lo que cruza desde entonces más lo que sigue
+retenido es
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>S</mi><mo>−</mo><mi>F</mi><mo>+</mo><mi>w</mi></mrow><annotation encoding="application/x-tex">S-F+w</annotation></semantics></math>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>reached</code></td>
+<td style="text-align: left;">Con la red abierta hay una continuación en
+la que cruzan todas. El número no se puede bajar.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>sentFirst</code></td>
+<td style="text-align: left;">Se lee <em>entradas</em> tras el cierre y,
+más tarde, <em>salidas</em> y el cable juntos. El número cuenta lo que
+cruza desde la segunda lectura. Lo que cruzó entre ambas no está en
+él.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>outletFirst</code></td>
+<td style="text-align: left;">Se leen <em>salidas</em> y el cable juntos
+primero, incluso antes del cierre, y <em>entradas</em> después del
+cierre. El número cuenta lo que cruza desde la primera lectura. Incluye
+lo que ya cruzó entre ambas, así que puede ser mayor que lo que
+queda.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>unbounded</code></td>
+<td style="text-align: left;">Si <em>entradas</em> se lee antes del
+cierre no hay número. Con totales iguales y todo vacío, el número da
+cero y puede cruzar cualquier cantidad.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>emptyBudget</code></td>
+<td style="text-align: left;">Si el número es cero, no cruza nada
+después.</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>Todos se apoyan en una identidad contable que no necesita ningún
+cierre (<code>ledger</code>). En cualquier tramo, lo que cruzó más lo
+que queda retenido al final más <em>salidas</em> al principio es igual a
+<em>entradas</em> al final más el cable al principio. Los enunciados son
+igualdades entre sumas, sin restas. Suponen, como antes, que los
+contadores cuentan desde el inicio (<code>HiddenStage.Inv</code>).</p>
+<p><strong>No es una idea nueva.</strong> Mensajes enviados menos
+mensajes recibidos es lo que está en tránsito. Mattern lo llama déficit
+y detecta la terminación cuando vale cero. Aquí el cierre de datos
+convierte ese déficit en un techo para todo el futuro, el techo se
+alcanza, y cada orden de lectura dice desde qué momento cuenta. Su
+utilidad es práctica. Cuando el certificado dice que no, el operador
+sabe para cuántas respuestas necesita todavía la barrera de red.</p>
+<section id="outlet-con-dos-cables." class="level5">
+<h5>Con dos cables.</h5>
+<p>Hay un solo número para toda la salida y un techo para cada cable.
+Con los datos cerrados, por las dos fronteras juntas cruzan como mucho
+las entradas menos las salidas hacia A y hacia B, más lo que hay en
+ambos cables, y ese tope se alcanza
+(<code>OutletsBudget.fromTotals</code>,
+<code>OutletsBudget.reached</code>). Por A sola cruza como mucho lo que
+hay en el búfer más lo que hay en su cable
+(<code>OutletsBudget.ceilingA</code>). El búfer no se puede leer, pero
+las lecturas de A y el total de entradas dan un número seguro: entradas
+menos salidas hacia A más el cable de A
+(<code>OutletsBudget.fromA</code>). Ese número sobra exactamente en lo
+que ya pasó a B (<code>OutletsBudget.slackA</code>). El certificado de
+un solo cable sin barrera de red de <code>OutletView.exact</code>, A
+vacío y con todas las entradas recibidas, es el caso en que ese número
+vale cero.</p>
+<p>Los dos techos no se suman. Con una respuesta en el búfer y los dos
+cables vacíos, puede cruzar por A o puede cruzar por B, y en ninguna
+historia cruzan dos (<code>OutletsBudget.shared</code>). Lo que está en
+el búfer cuenta en el techo de cada cable y una sola vez en el
+total.</p>
+<p><em>Ejemplo.</em> Entraron 6. Hacia A salieron 2 y hay 1 en su cable.
+Hacia B salió 1 y su cable está vacío. Para toda la salida el número es
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mn>6</mn><mo>−</mo><mn>2</mn><mo>−</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>0</mn><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">6-2-1+1+0=4</annotation></semantics></math>.
+Con las lecturas de A sola da
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mn>6</mn><mo>−</mo><mn>2</mn><mo>+</mo><mn>1</mn><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">6-2+1=5</annotation></semantics></math>,
+uno de más, que es la respuesta que pasó a B.</p>
+<p><strong>Qué no dice.</strong> Cuenta respuestas, no su tamaño ni
+cuáles son. Con dos cables, todas las lecturas son de un mismo momento
+posterior al cierre; los dos órdenes de lectura solo están probados con
+un cable. Los resultados de A no están escritos para B. Estos dos
+modelos no tienen pérdidas dentro del búfer. Ese caso está en
+<code>OutletLoss</code>, que usa uno de los dos destinos como descarte:
+con al menos
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
+descartes confirmados, lo retenido para A es como mucho las entradas
+menos las salidas hacia A menos
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>,
+más el cable de A. El número de <code>OutletsBudget.fromA</code> es ese
+mismo con
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>k</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">k=0</annotation></semantics></math>.</p>
+</section>
+</section>
+<section id="outlet-sec:extremos" class="level3">
+<h3>Contar solo en los dos extremos</h3>
+<p>Todo lo anterior usa un total que lleva el transporte: cuántas
+respuestas salieron de su búfer. Hay otra evidencia que no le pide nada
+al transporte. El control cuenta las respuestas que entrega
+(<em>entradas</em>) y la frontera exterior cuenta las que la cruzan
+(<em>cruces</em>). El búfer, el total de salidas y el cable no se
+leen.</p>
+<p><strong>Con los datos cerrados y la frontera abierta, no cruza nada
+más si y solo si entradas y cruces coinciden, siempre que la frontera
+cuente desde el inicio todos los cruces de esa generación y solo
+esos</strong> (<code>OutletEnds.exactEnds</code>). En todo momento, con
+cierre o sin él, entradas menos cruces es lo que queda entre los dos
+extremos (<code>OutletEnds.ends</code>).</p>
+<p><em>Ejemplo.</em> Datos cerrados. El control entregó 5. Si la
+frontera contó 5, no queda nada en el búfer ni en el cable, diga lo que
+diga el transporte. Si contó 3, quedan dos en algún lugar entre los
+extremos. No hace falta saber dónde. Pueden cruzar dos más y no una
+tercera.</p>
+<section id="outlet-qué-tiene-que-cumplirse." class="level5">
+<h5>Qué tiene que cumplirse.</h5>
+<ul>
+<li><p><strong>Atribución.</strong> La frontera ve todas las respuestas
+y distingue las de esta generación. Si cuenta una ajena, las cuentas
+pueden coincidir con una nuestra todavía retenida. Una frontera que no
+puede distinguirlas no puede llevar esta cuenta.</p></li>
+<li><p><strong>Las entradas se leen después del cierre de
+datos.</strong> Antes del cierre, cuentas iguales no prueban nada
+(<code>OutletEnds.tooEarly</code>).</p></li>
+<li><p><strong>El transporte no duplica.</strong> Si una respuesta
+entregada puede salir en dos copias, una cruza, las cuentas dan uno y
+uno, y la otra copia todavía puede cruzar
+(<code>EndConditions.duplicateOpen</code>).</p></li>
+<li><p><strong>Si el transporte pierde respuestas,</strong> la igualdad
+sigue probando que no queda nada
+(<code>EndConditions.lossyEqual</code>), pero puede no llegar nunca.
+Entró una y no cruzó ninguna tanto si se perdió como si sigue retenida
+(<code>EndConditions.lossAmbiguous</code>).</p></li>
+</ul>
+<p>Los dos últimos puntos están en una variante de conteo aparte. El
+modelo <code>HiddenStage</code> no pierde ni duplica.</p>
+</section>
+<section id="outlet-el-orden-de-las-dos-lecturas." class="level5">
+<h5>El orden de las dos lecturas.</h5>
+<p>La igualdad cierra la salida en la segunda lectura, en cualquiera de
+los dos órdenes (<code>OutletEnds.crossedFirst</code>,
+<code>OutletEnds.emittedFirst</code>). La condición sobre el cable de la
+sección anterior desaparece, porque el cable no se lee. Para el número
+el orden sí importa. Si se leen primero las entradas, su total ya no
+cambia. La diferencia es exactamente lo que queda al leer los cruces
+(<code>OutletEnds.ends</code>). Con la frontera abierta, en ese momento
+no puede cruzar nada más si y solo si las dos cuentas coinciden
+(<code>EndConditions.inletFirstExact</code>). Si se leen primero los
+cruces, la diferencia incluye lo que cruzó entre las dos lecturas. Con 3
+cruces y 5 entradas pueden quedar dos, una o ninguna
+(<code>EndConditions.spectrum</code>). Sigue siendo un techo.</p>
+</section>
+<section id="outlet-cuál-usar." class="level5">
+<h5>Cuál usar.</h5>
+<p>Si la frontera puede atribuir las respuestas, estas dos cuentas las
+llevan partes en las que el supervisor ya se apoya, el control que
+comprueba la generación y la frontera que puede sellar, y el transporte
+queda como una caja cerrada. Si no puede, quedan los totales del
+transporte y la lectura del cable, con la confianza que eso exige.</p>
+<p><strong>No es una idea nueva.</strong> Es el criterio de Mattern tal
+cual: mensajes enviados igual a mensajes recibidos, con el control como
+emisor y el exterior como receptor. También es el argumento de extremo a
+extremo de Saltzer, Reed y Clark (1984), que citamos de memoria y no
+releímos: la comprobación que tiene que ser correcta va en los extremos.
+Lo único que agrega esta sección es decirle al operador que puede
+elegir, y qué condiciones tiene cada elección. Con dos cables no está
+escrito.</p>
+</section>
+</section>
+</section>
+<section id="outlet-sec:conocido" class="level2">
+<h2>Lo conocido y la diferencia exacta</h2>
+<p>F. Mattern, «Algorithms for distributed termination detection»,
+<em>Distributed Computing</em> 2(3), 161–175, 1987, <a
+href="https://doi.org/10.1007/BF01782776">doi:10.1007/BF01782776</a>. Lo
+leímos completo, en la copia escaneada que aloja la institución del
+autor.</p>
+<p><strong>Qué establece.</strong> En un modelo asíncrono donde los
+canales no se pueden inspeccionar, el sistema está terminado en el
+instante
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+si y solo si el total enviado es igual al total recibido,
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>S</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>R</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">S(t)=R(t)</annotation></semantics></math>.
+Recoger los contadores una sola vez, en instantes distintos, puede dar
+totales iguales sin terminación, porque un mensaje cruza «por detrás» de
+la recolección (su figura 5). Dos recolecciones lo corrigen: si el total
+recibido de la primera es igual al total enviado de la segunda, el
+sistema estaba terminado al final de la primera. La prueba usa que los
+contadores no bajan y que enviados menos recibidos nunca es negativo
+(sección 4).</p>
+<p><strong>Qué tomamos de ahí.</strong> El argumento de
+<code>backward</code> es ese mismo: salidas leídas primero, entradas
+después, contadores que no bajan y búfer nunca negativo.
+<code>tooEarly</code> es el mismo fallo que su figura 5. Que los canales
+no se pueden leer es, en Mattern, una premisa del modelo.</p>
+<p><strong>Dónde está la diferencia.</strong></p>
+<ul>
+<li><p><em>El cierre reemplaza a la persistencia.</em> En Mattern, una
+vez terminado, el sistema sigue terminado porque un proceso solo actúa
+al recibir un mensaje. En nuestro modelo el control puede emitir por su
+cuenta, así que la certeza hacia adelante viene del cierre de datos.
+Mattern menciona «congelar la comunicación» como alternativa y la deja
+fuera a propósito.</p></li>
+<li><p><em>El cierre fija el total de entradas.</em> Para un cable
+también vale leer ese total primero (<code>forward</code>). Se mantiene
+el requisito de leer el cable junto con las salidas o después. Para dos
+cables, <code>staggered</code> deja libre el orden entre las dos
+lecturas de pares y toma las entradas al final.</p></li>
+<li><p><em>La pregunta es otra.</em> Mattern detecta que un cómputo
+terminó. Aquí se certifica que nada más cruzará una frontera después de
+un corte, con una condición sobre el cable y una condición exacta
+(<code>exactRoute</code>, <code>exactA</code>).</p></li>
+<li><p><em>La imposibilidad para longitudes.</em> <code>blind</code> y
+<code>noLengthTest</code> dicen que la evidencia que un operador
+aceptaría no sirve. En Mattern eso es el punto de partida, no un
+resultado.</p></li>
+</ul>
+<p><strong>Juicio.</strong> No reclamamos novedad en el principio. Lo
+que este borrador aporta es la aplicación al cierre de un corte, las
+condiciones exactas y la comprobación en Lean.</p>
+<p>También está cerca Chandy y Lamport (1985), que registra el contenido
+de los canales para tomar una instantánea global. No lo releímos para
+esta sección; la sección de antecedentes que sigue lo compara a partir
+de su propia lectura.</p>
+</section>
+<section id="outlet-qué-tramo-cubre-cada-medición" class="level2">
+<h2>Qué tramo cubre cada medición</h2>
+<p><a href="https://lamport.azurewebsites.net/pubs/chandy.pdf">Chandy y
+Lamport, <em>Distributed Snapshots</em> (1985, secciones 2 y 3)</a>,
+incluyen en el estado global los mensajes enviados que aún no se
+recibieron. Su algoritmo usa marcadores en canales fiables que entregan
+en orden. Una respuesta oculta entre dos colas vacías es un caso de ese
+problema conocido. Aquí buscamos descartar cruces futuros en una salida,
+sin reconstruir el estado global.</p>
+<p><a
+href="https://vs.inf.ethz.ch/publ/papers/mattern-dc-1987.pdf">Mattern,
+<em>Algorithms for distributed termination detection</em> (1987,
+secciones 3 y 4)</a>, muestra en la figura 5, página 164, cómo dos
+totales iguales pueden inducir un falso positivo. En la página 165
+demuestra que basta igualar las recepciones de una primera ronda con los
+envíos de una segunda ronda posterior. En el instante entre ambas, las
+recepciones acumuladas ya alcanzan el primer total y los envíos todavía
+no superan el segundo. Esta comparación ya es conocida.</p>
+<p>Para el búfer, los envíos son las entradas
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>
+y las recepciones son las salidas
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math>
+hacia el cable. Leer
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math>
+antes de
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>
+usa el argumento de Mattern. El orden inverso también sirve aquí porque
+el sello de datos ya fijó
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>
+cuando se mide. Suponemos recuentos fieles desde el mismo inicio, sin
+pérdidas ni duplicados.</p>
+<p>Queda un tramo después de la recepción que cuenta
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math>.
+Una respuesta puede estar en el cable y cruzar más tarde. Para
+certificar el cierre sin una barrera de red, estudiamos tres muestras
+separadas con
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>S</mi><mo>=</mo><mi>F</mi></mrow><annotation encoding="application/x-tex">S=F</annotation></semantics></math>
+y ocupación del cable
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>W</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">W=0</annotation></semantics></math>.
+De los seis órdenes, garantizan el cierre con demoras arbitrarias
+exactamente los tres que miden
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math>
+antes de
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math>,
+siempre con
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>
+medido tras el sello. Si se mide
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math>
+primero respecto de
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>F</mi><annotation encoding="application/x-tex">F</annotation></semantics></math>,
+la última respuesta puede pasar al cable entre esas dos muestras. La
+clasificación depende de dónde termina cada contador.</p>
+<p>Con dos cables y un búfer común hay otra forma de tomar las muestras.
+En cada salida se leen juntos el total que llegó a ese cable y su
+ocupación. Las dos salidas pueden medirse en cualquier orden. Al final,
+con el sello vigente, se comprueba que la suma de los dos totales iguala
+las entradas al búfer. Si cada cable se observó vacío en su medición,
+quedan descartados los cruces por ambos. La libertad de elegir el orden
+entre cables conserva la lectura conjunta dentro de cada cable.</p>
+</section>
+<section id="outlet-supuestos" class="level2">
+<h2>Supuestos</h2>
+<ul>
+<li><p>Una sola fuente de respuestas y una generación retirada.</p></li>
+<li><p>Los cierres son efectivos y permanentes.</p></li>
+<li><p>Emitir y cerrar los datos comparten un orden.</p></li>
+<li><p>Los totales se llevan fielmente, donde una respuesta entra al
+búfer y donde sale, y cuentan desde el inicio.</p></li>
+<li><p>Cada lectura es fiel en el momento en que se toma.</p></li>
+<li><p>No hay duplicados. La variante con pérdidas representa cada
+descarte irreversible como una transferencia a un destino
+aparte.</p></li>
+</ul>
+<section id="outlet-dónde-se-exige-el-silencio" class="level3">
+<h3>¿Dónde se exige el silencio?</h3>
+<p>Emitir entrega una respuesta a la red. Cruzar la lleva al exterior.
+Una barrera de red puede impedir el cruce y todavía admitir la emisión
+de algo preparado antes del corte
+(<code>QueuedReply.lateEmission</code>). Si se exige impedir ambas
+cosas, con los datos cerrados y sin tránsito oculto hay dos requisitos
+simultáneos (<code>QueuedReply.exactOutput</code>). Al emitir se
+comprueba la generación o ya no queda nada preparado. En la frontera hay
+una barrera efectiva o la cola de red está vacía.</p>
+<p>¿Por qué mirar primero el control? Supongamos que no se vuelve a
+comprobar la generación y que la frontera sigue abierta. Hay una
+respuesta preparada y la red marca cero. Antes de mirar el control se
+puede descartar esa respuesta o pasarla a la red. En ambos casos el
+control marca cero. Solo en el segundo queda un cruce posible
+(<code>QueueObservation.indistinguishable</code>). En el orden correcto
+también importa cuándo se empieza. Si se mira el control antes del
+cierre de datos, aún se puede preparar otra respuesta
+(<code>QueueObservation.tooEarly</code>).</p>
+</section>
+<section id="outlet-ayuda-guardar-toda-la-historia-de-a" class="level3">
+<h3>¿Ayuda guardar toda la historia de A?</h3>
+<p>Desde el inicio, el supervisor observa después de cada paso los
+cierres de datos y de A, las respuestas preparadas, la ocupación de A,
+el total de entradas al búfer
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>
+y las salidas hacia A,
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><msub><mi>F</mi><mi>A</mi></msub><annotation encoding="application/x-tex">F_A</annotation></semantics></math>.
+Desconoce qué paso ocurrió. Una vez cerrados los datos, para garantizar
+que ninguna historia compatible permite un cruce futuro por A,
+<strong>basta la última lectura</strong>. El criterio exacto es una
+barrera efectiva en A, o bien A vacío y
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>S</mi><mo>=</mo><msub><mi>F</mi><mi>A</mi></msub></mrow><annotation encoding="application/x-tex">S=F_A</annotation></semantics></math>
+(<code>OutletView.exact</code>). La segunda alternativa da el
+certificado parcial de <code>OutletView.localCertificate</code>.</p>
+<p>La razón es que se puede reemplazar cada envío hacia B y cada cruce
+por B por una espera. Las respuestas que habrían tomado ese camino
+quedan en el búfer compartido. La secuencia visible en A se conserva
+paso a paso (<code>OutletView.replay</code>). Si
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>S</mi><mo>&gt;</mo><msub><mi>F</mi><mi>A</mi></msub></mrow><annotation encoding="application/x-tex">S&gt;F_A</annotation></semantics></math>,
+en esa historia queda algo que aún puede salir por A cuando su frontera
+está abierta. El argumento requiere que el búfer pueda retener todas
+esas respuestas y que su destino siga abierto a elección. Es una
+afirmación sobre la certeza del supervisor. La salida real puede estar
+vacía sin que él pueda saberlo.</p>
+</section>
+<section id="outlet-cuánto-cambia-una-pérdida-confirmada" class="level3">
+<h3>¿Cuánto cambia una pérdida confirmada?</h3>
+<p>En esta variante A es el único cable de salida. Enviar algo a B
+representa descartarlo definitivamente dentro del búfer. Nada vuelve de
+B. El supervisor conserva las mismas lecturas que antes y recibe al
+final un dato adicional. Suponemos que un contador de confianza en el
+punto de descarte acredita al menos
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
+descartes definitivos de esta generación. Puede omitir descartes. Cada
+respuesta cuenta a lo sumo una vez. Lean toma esa garantía como
+hipótesis. Si el supervisor carece de una fuente fiable, siempre puede
+usar
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>k</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">k=0</annotation></semantics></math>.</p>
+<p>Supongamos que entraron cinco respuestas y tres llegaron a A, donde
+queda una. Sin informes de pérdidas, podría haber tres respuestas
+retenidas. Con un descarte confirmado, podrían quedar dos. Con dos
+descartes confirmados, solo queda la del cable.</p>
+<p>En general, en la última lectura conjunta, el máximo retenido entre
+todas las historias compatibles es
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>S</mi><mo>−</mo><msub><mi>F</mi><mi>A</mi></msub><mo>−</mo><mi>k</mi><mo>+</mo><msub><mi>W</mi><mi>A</mi></msub><mo>,</mo></mrow><annotation encoding="application/x-tex">
+S-F_A-k+W_A,
+</annotation></semantics></math> donde
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><msub><mi>W</mi><mi>A</mi></msub><annotation encoding="application/x-tex">W_A</annotation></semantics></math>
+cuenta las respuestas en A (<code>OutletLoss.maximum</code>). En efecto,
+si ocurrieron
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>
+descartes y quedan
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
+respuestas en el búfer, entonces
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>S</mi><mo>=</mo><mi>b</mi><mo>+</mo><msub><mi>F</mi><mi>A</mi></msub><mo>+</mo><mi>D</mi></mrow><annotation encoding="application/x-tex">S=b+F_A+D</annotation></semantics></math>.
+Para alcanzar el máximo basta conservar
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
+descartes y reemplazar los demás por esperas. Así se obtiene otra
+ejecución con todas las mismas lecturas (<code>OutletLoss.project</code>
+y <code>OutletLoss.attained</code>). Se mantiene el supuesto de
+capacidad ilimitada. La cuenta mide lo retenido aun con la frontera
+bloqueada.</p>
+<p>Con los datos cerrados y sin barrera en A, hay certeza de que nada
+más cruzará exactamente cuando
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><msub><mi>W</mi><mi>A</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">W_A=0</annotation></semantics></math>
+y
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>S</mi><mo>=</mo><msub><mi>F</mi><mi>A</mi></msub><mo>+</mo><mi>k</mi></mrow><annotation encoding="application/x-tex">S=F_A+k</annotation></semantics></math>
+(<code>OutletLoss.exact</code>). El ejemplo
+<code>OutletLoss.oneLoss</code> tiene una sola entrada, ya descartada.
+Con
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>k</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">k=0</annotation></semantics></math>
+el supervisor todavía debe considerar posible un cruce. Con
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">k=1</annotation></semantics></math>
+puede dar la salida por cerrada. El cálculo de este apartado usa una
+única cota final de pérdidas.</p>
+</section>
+<section id="outlet-otras-variantes-razonadas" class="level3">
+<h3>Otras variantes razonadas</h3>
+<section id="outlet-dos-fuentes." class="level5">
+<h5>Dos fuentes.</h5>
+<p>Una respuesta de la segunda fuente ya cruzó y una de la primera sigue
+oculta. Ambas fuentes están cerradas. Si solo contamos las entradas de
+la primera y todas las salidas, vemos uno y uno con el cable vacío.
+Todavía puede cruzar la respuesta oculta. Para recuperar el argumento
+hay que cerrar ambas fuentes y sumar sus entradas, cada una medida tras
+su propio cierre, frente a las salidas de esa misma población.</p>
+</section>
+<section id="outlet-contadores." class="level5">
+<h5>Contadores.</h5>
+<p>Si el transporte anuncia una salida inexistente, puede ocultar la
+única respuesta que queda en el búfer. Basta una garantía más débil que
+la exactitud en toda lectura. Sea
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>U</mi><annotation encoding="application/x-tex">U</annotation></semantics></math>
+una cota superior fiable de las entradas definitivas y
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>
+una cota inferior fiable de las salidas al mirar el cable. Si
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>U</mi><mo>≤</mo><mi>L</mi></mrow><annotation encoding="application/x-tex">U\leq L</annotation></semantics></math>,
+entonces
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>S</mi><mo>≤</mo><mi>U</mi><mo>≤</mo><mi>L</mi><mo>≤</mo><mi>F</mi><mo>≤</mo><mi>S</mi></mrow><annotation encoding="application/x-tex">S\leq U\leq L\leq F\leq S</annotation></semantics></math>.
+La parte aritmética que fuerza el vaciado del búfer está verificada en
+<code>OutletView.squeezedLoss</code>. Con el cable vacío y sin nuevas
+entradas, nada queda por cruzar. Sin esas garantías queda la opción de
+cerrar la frontera por un medio independiente.</p>
+</section>
+</section>
+</section>
+<section id="outlet-qué-no-está-probado" class="level2">
+<h2>Qué no está probado</h2>
+<ul>
+<li><p><strong>Nada sobre transportes reales.</strong> No verificamos si
+alguna biblioteca deja leer su búfer, expone esos totales o descarta lo
+retenido al cancelar una llamada.</p></li>
+<li><p><strong>Quién lleva el total de salidas.</strong> Si solo lo
+puede contar el transporte, el supervisor confía en el transporte. El
+modelo no dice cómo se gana esa confianza. La sección <a
+href="#outlet-sec:extremos" data-reference-type="ref"
+data-reference="sec:extremos">5.6</a> da una evidencia que no usa ese
+total, con sus propias condiciones.</p></li>
+<li><p><strong>Variantes.</strong> Quedan fuera de las transiciones
+verificadas las dos fuentes, la obtención de cotas fiables ante
+contadores infieles y el reingreso de respuestas descartadas. Tampoco
+modelamos más de dos cables, tiempo ni recuperación.</p></li>
+<li><p><strong>El lado de escritura y el corte global.</strong> Esto
+cubre lo que sale, no lo que todavía puede guardarse. Ese es el borrador
+A.</p></li>
+<li><p><strong>Cruces anteriores a la última lectura.</strong> Los
+resultados hablan de lo que puede pasar después.</p></li>
+</ul>
+</section>
+<section id="outlet-qué-queda-abierto" class="level2">
+<h2>Qué queda abierto</h2>
+<ul>
+<li><p>El número de la sección <a href="#outlet-sec:numero"
+data-reference-type="ref" data-reference="sec:numero">5.5</a> cuando,
+además de dos cables útiles, hay descartes dentro del búfer. La variante
+de pérdidas estudiada aquí reserva uno de los dos destinos para los
+descartes.</p></li>
+<li><p>Si los totales pueden reemplazarse por una cota de tiempo de
+retención del búfer. Eso lleva al argumento de los arriendos
+(<em>leases</em>), que no estudiamos.</p></li>
+</ul>
+<p>La lectura del artículo de Mattern la hizo un agente auxiliar dentro
+de la sesión del autor, sobre las imágenes escaneadas. Su modelo no
+consta. Las citas se transcribieron a ojo.</p>
+</section>
+<section id="outlet-alcance-y-pruebas" class="level2 unnumbered">
+<h2 class="unnumbered">Alcance y pruebas</h2>
+<p>Son borradores de investigación sobre modelos abstractos. No
+reivindicamos novedad científica. De los 31 resultados de los tres
+artículos, 16 eran conocidos, 12 aplican principios conocidos a estos
+modelos y en 3 casos no encontramos el enunciado exacto en las fuentes
+leídas. Esa ausencia no acredita prioridad. Las pruebas no verifican una
+implementación.</p>
+<p><a
+href="https://github.com/mr-pinpin/data-bastion-lean-lab-public/blob/main/papers/OutletEnds.lean">Consultar
+el modelo en Lean</a> y <a
+href="https://github.com/mr-pinpin/data-bastion-lean-lab-public/tree/main/papers">las
+instrucciones para repetir las pruebas</a>.</p>
+</section></article></main>
+<footer><a href="#inicio">Volver al inicio</a><a href="../../panorama/index.html">Los tres borradores</a></footer>
+</body></html>

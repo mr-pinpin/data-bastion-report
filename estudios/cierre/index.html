@@ -1,0 +1,755 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Cuándo cerrar un corte y qué conservar para reanudar · Data Bastion</title>
+<style>
+*{box-sizing:border-box}
+:root{--teal:#075957;--accent:#963a1e;--rule:#c2cfc8}
+body{color:#102e36;background:#fcfaf3;margin:auto;max-width:50rem;padding:0 5vw 3rem;font:1rem/1.52 system-ui;overflow-wrap:anywhere}
+header,footer,nav{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem 1rem;align-items:center}
+header,footer{border-bottom:2px solid currentColor;padding:1rem 0}
+footer{margin-top:2rem;border-top:1px solid var(--rule);border-bottom:none}
+a{color:var(--teal);font-weight:650;text-underline-offset:.19em}
+a:focus-visible{outline:3px solid var(--accent)}
+h1,h2,h3,h4{font-family:Georgia,serif;line-height:1.15;text-wrap:balance;font-weight:normal}
+h1{font-size:clamp(2.1rem,6vw,3.2rem);margin:.45rem 0 1rem;letter-spacing:-.03em}
+.tag{margin:1.8rem 0 0;color:var(--accent);font-weight:700}
+nav{justify-content:start;padding-bottom:1.3rem;border-bottom:1px solid var(--rule)}
+nav a{padding:.55rem .8rem}
+nav a:first-child{background:var(--teal);color:white;text-decoration:none;border-radius:.25rem}
+.full{max-width:69ch;margin:auto;font:1.2rem/1.62 Georgia,serif;counter-reset:chapter}
+.full h2,.full h3,.full h4{margin:1.7rem 0 .8rem;font-size:1.8rem}
+.full h2:before{counter-increment:chapter;content:counter(chapter) " · ";color:var(--accent)}
+.full h3,.full h4{font-size:1.45rem}
+.full p+p,article>p+p,figure p+p{margin-top:.85rem}
+.full a{font-weight:normal}
+.full code,.full pre{font-size:.88em;white-space:pre-wrap}
+.full [role=region],math[display=block]{overflow:auto;margin:1.2rem 0;max-width:100%}
+@media(max-width:38rem){.full [role=region]:before{content:"Si la tabla continúa, deslizá para leerla →";display:block;font:normal .87rem/1.5 system-ui;color:var(--teal);padding-bottom:.5rem}}
+.full table{border-collapse:collapse;font:1rem/1.4 system-ui,sans-serif;width:100%;overflow-wrap:normal}
+th,td{padding:.53rem .6rem;text-align:left;border-bottom:1px solid var(--rule)}
+th{background:#e4ece6}
+.full tr:nth-child(even){background:#f0f2ec}
+.full td:first-child{min-width:7.5rem}
+.full ol{margin-block:1rem}
+.full pre{padding:1rem;background:#edf0e9}
+
+@media(max-width:38rem){.full{font-size:1.12rem}}
+@media print{nav,footer{display:none}.full{font-size:11pt}}
+</style></head>
+<body id="inicio"><header><b>Data Bastion</b><a href="../../panorama/index.html">Todos los artículos</a></header>
+<main><p class="tag">Borrador de investigación · Sin reivindicación de novedad</p>
+<h1>Cuándo cerrar un corte y qué conservar para reanudar</h1>
+<nav><a href="paper.pdf">Abrir PDF</a><a href="https://github.com/mr-pinpin/data-bastion-lean-lab-public/blob/main/papers/AdmissionHistory.lean">Ver el modelo en Lean</a></nav>
+<article class="full">
+
+<p><strong>Si al reservar las consultas para recuperar el plan anterior
+quedan tres libres, una sola plaza permite tres escrituras sucesivas sin
+acuse. La cuarta debe esperar.</strong> Al resolver una escritura queda
+libre la plaza, pero el control aún ignora si el supervisor recibió el
+resultado. Si no lo recibió, recuperarlo puede consumir una consulta
+después del cierre. Un solo acuse permite admitir otra escritura. Esta
+regla es exacta cuando el control solo ve cuántas operaciones siguen
+pendientes y cuántas terminaron sin acuse, cada resultado ausente exige
+leer su propia clave y el cierre se acredita por separado.</p>
+<p>Si una sola llamada permite leer el lote completo y el presupuesto
+cuenta llamadas, el ejemplo deja de justificar el freno.</p>
+<section id="closing-dos-operaciones-tres-decisiones" class="level2">
+<h2>Dos operaciones, tres decisiones</h2>
+<p>Un trabajador tenía dos escrituras autorizadas, A y B, cuando se lo
+aisló. Cada una tiene una clave propia de un solo uso. Supongamos que se
+guardó A y se canceló definitivamente B. Aunque se pierdan ambos avisos,
+ninguna escritura vieja puede completarse después. Llamamos a esto
+<em>cierre de escrituras</em>. El reemplazo debe usar el recibo de A y
+pedir una nueva autorización para B. Si se intercambian A y B, la
+decisión de cierre sigue igual y el plan se invierte.</p>
+<p>El supervisor debe distinguir tres cosas. ¿Puede aún producirse un
+efecto viejo? ¿Qué plan corresponde a cada clave? ¿Cabe aceptar más
+trabajo antes de perder contacto? Conocer los recibos puede dejar
+abierta la primera pregunta. B sin recibo podría seguir pendiente. Para
+la tercera, también importa quién sabe que llegó el aviso.</p>
+</section>
+<section id="closing-cuánto-detalle-puede-esperar" class="level2">
+<h2>Cuánto detalle puede esperar</h2>
+<p>Hay
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>n</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">n&gt;0</annotation></semantics></math>
+claves independientes y un inventario completo. Suponemos bloqueadas las
+nuevas admisiones y la salida de red de la generación retirada. El
+modelo de datos no demuestra esas barreras. Cada clave corresponde a una
+escritura que aún puede guardarse, ya se guardó o quedó cancelada
+definitivamente. Encargos y permisos se mantienen fijos. El emisor ve
+todo el estado. En el peor caso, el supervisor solo recibe un informe
+inicial y, si este permite cerrar, puede consultar hasta
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
+recibos individuales en total, con
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>q</mi><mo>≤</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">0\le q\le n</annotation></semantics></math>.
+Las respuestas son binarias, fieles y estables. Todos los avisos
+originales pueden haberse perdido.</p>
+<p><strong>Resultado.</strong> Para decidir primero si debe esperar y
+después reconstruir exactamente el plan, el mínimo de informes iniciales
+distintos es
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mn>1</mn><mo>+</mo><msup><mn>2</mn><mrow><mi>n</mi><mo>−</mo><mi>q</mi></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+1+2^{n-q}.
+</annotation></semantics></math> Cada informe que permite cerrar elige
+un árbol de preguntas. Aun escogiendo la próxima clave según las
+respuestas anteriores, cada árbol tiene a lo sumo
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><msup><mn>2</mn><mi>q</mi></msup><annotation encoding="application/x-tex">2^q</annotation></semantics></math>
+hojas. Entre todos deben cubrir
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><msup><mn>2</mn><mi>n</mi></msup><annotation encoding="application/x-tex">2^n</annotation></semantics></math>
+planes. Esperar requiere una alternativa separada. La cota se alcanza
+informando los primeros
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>n</mi><mo>−</mo><mi>q</mi></mrow><annotation encoding="application/x-tex">n-q</annotation></semantics></math>
+desenlaces al cerrar y consultando los demás.</p>
+<div class="center">
+<div tabindex="0" role="region" aria-label="Tabla del artículo"><table>
+<thead>
+<tr>
+<th style="text-align: center;">Consultas</th>
+<th style="text-align: left;">Si se cierra con dos claves</th>
+<th style="text-align: center;">Alternativas con espera</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">0</td>
+<td style="text-align: left;">Informar A y B</td>
+<td style="text-align: center;">5</td>
+</tr>
+<tr>
+<td style="text-align: center;">1</td>
+<td style="text-align: left;">Informar A y consultar B</td>
+<td style="text-align: center;">3</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td style="text-align: left;">Consultar A y B</td>
+<td style="text-align: center;">2</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p><strong>Conversión aritmética, fuera de Lean.</strong> Con códigos de
+longitud fija, esta estrategia usa
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>n</mi><mo>−</mo><mi>q</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-q+1</annotation></semantics></math>
+bits iniciales y hasta
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
+respuestas de un bit. El peor caso sigue costando
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n+1</annotation></semantics></math>
+bits, sin contar las preguntas. La ventaja es que el supervisor puede
+cerrar antes de consultar el detalle. Si el destino puede decidir por
+clave al ejecutar, quizá nunca se requiera un plan completo.</p>
+</section>
+<section id="closing-cuándo-devolver-una-plaza" class="level2">
+<h2>Cuándo devolver una plaza</h2>
+<p>Ahora miramos el trabajo sano antes del aislamiento. Hay
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>c</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">c&gt;0</annotation></semantics></math>
+plazas. Cada admisión ocupa una. Denotamos por
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
+las reservas pendientes, por
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>
+el número de desenlaces definitivos que faltan en el registro del
+supervisor y por
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
+los que ya registró pero cuyo acuse aún espera el control. Cada
+resolución produce un resultado binario. Guardarlo en el registro
+externo y recibir su acuse son pasos separados que pueden demorarse
+indefinidamente.</p>
+<p><strong>Devolver al resolver.</strong> Se exige
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>p</mi><mo>&lt;</mo><mi>c</mi></mrow><annotation encoding="application/x-tex">p&lt;c</annotation></semantics></math>
+para admitir. Con una sola plaza se puede admitir, resolver y volver a
+admitir sin entregar ningún aviso. Para cualquier lista finita de
+efectos y cancelaciones se alcanza un estado con esa lista sin comunicar
+y
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>p</mi><mo>=</mo><mi>a</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">p=a=0</annotation></semantics></math>.</p>
+<p><strong>Devolver al confirmar.</strong> Ahora se exige
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>p</mi><mo>+</mo><mi>u</mi><mo>+</mo><mi>a</mi><mo>&lt;</mo><mi>c</mi></mrow><annotation encoding="application/x-tex">p+u+a&lt;c</annotation></semantics></math>.
+Resolver transfiere una unidad de
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
+a
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>,
+registrar la mueve de
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>
+a
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
+y el acuse la libera. Por inducción,
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>p</mi><mo>+</mo><mi>u</mi><mo>+</mo><mi>a</mi><mo>≤</mo><mi>c</mi></mrow><annotation encoding="application/x-tex">p+u+a\le c</annotation></semantics></math>.
+Con
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>p</mi><mo>=</mo><mi>a</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">p=a=0</annotation></semantics></math>
+son posibles exactamente las listas faltantes de longitud a lo sumo
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>.
+El caso
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>u</mi><mo>=</mo><mi>c</mi></mrow><annotation encoding="application/x-tex">u=c</annotation></semantics></math>
+bloquea la siguiente admisión. También se alcanza
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>p</mi><mo>=</mo><mi>u</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">p=u=0</annotation></semantics></math>
+y
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>a</mi><mo>=</mo><mi>c</mi></mrow><annotation encoding="application/x-tex">a=c</annotation></semantics></math>.
+En ese caso el supervisor ya conserva todo y basta un acuse para que
+quepa una operación más. No se acota la espera.</p>
+<p><strong>Qué elegir.</strong> Si el requisito limita resultados sin
+registrar, hay que especificar qué parte conserva la evidencia antes de
+devolver una plaza. Si exige además continuar durante una interrupción
+de los acuses, la segunda regla sola falla. El modelo cuenta posiciones
+y supone registros fiables. Un desenlace sin registrar es desconocido si
+tampoco hay otras pistas. No verifica identificadores, transporte ni
+persistencia real.</p>
+</section>
+<section id="closing-cuánto-trabajo-cabe-con-evidencia-parcial" class="level2">
+<h2>Cuánto trabajo cabe con evidencia parcial</h2>
+<p>Supongamos que el supervisor solo sabe si A y B terminaron igual o
+distinto. No conoce el resultado de ninguna. Consultar A recupera ambos.
+Con dos consultas queda margen para una tercera clave independiente sin
+aviso. Si esa tercera clave copia A y el supervisor lo sabe, una sola
+consulta recupera los tres resultados.</p>
+<p><strong>Regla exacta.</strong> Fijemos la evidencia que el supervisor
+conservará tras el aislamiento. Queda un conjunto no vacío de planes
+anteriores compatibles con ella. Sea
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>
+el mínimo número de consultas necesarias en el peor caso para
+identificar el plan anterior. Se conocen las claves, el cierre se
+acredita aparte y cada nuevo resultado puede valer cero o uno con
+independencia de todos los demás. Una consulta observa una sola clave.
+Sin otros avisos, el supervisor puede recuperar el lote con
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>
+claves nuevas usando a lo sumo
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
+consultas si y solo si
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>d</mi><mo>+</mo><mi>m</mi><mo>≤</mo><mi>q</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+d+m\le q.
+</annotation></semantics></math> Si
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>d</mi><mo>&gt;</mo><mi>q</mi></mrow><annotation encoding="application/x-tex">d&gt;q</annotation></semantics></math>,
+ya excede el presupuesto con el lote anterior. Si
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>d</mi><mo>≤</mo><mi>q</mi></mrow><annotation encoding="application/x-tex">d\le q</annotation></semantics></math>,
+puede admitir hasta
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>q</mi><mo>−</mo><mi>d</mi></mrow><annotation encoding="application/x-tex">q-d</annotation></semantics></math>
+resultados nuevos desde el punto de vista de la recuperación. El límite
+de exposición sigue vigente por separado.</p>
+<p><strong>Por qué intercalar preguntas no mejora la cuenta.</strong>
+Agreguemos una clave. Cada recorrido posible debe consultarla, pues
+cambiar solo su resultado deja intactas las demás respuestas. Fijemos su
+valor en cero y sigamos gratis esa rama cada vez que aparezca. Queda una
+estrategia para el lote anterior que ahorra al menos una pregunta en
+todo recorrido posible. En sentido inverso basta consultar la clave
+nueva al final. Repetir el argumento da la igualdad. No se ha probado
+cómo estimar
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>
+durante una ejecución ni cómo conservar la evidencia pese a fallos.</p>
+<section id="closing-la-regla-cuando-el-control-solo-ve-dos-contadores"
+class="level3">
+<h3>La regla cuando el control solo ve dos contadores</h3>
+<p>El control observa
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
+reservas pendientes y
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>w</mi><mo>=</mo><mi>u</mi><mo>+</mo><mi>a</mi></mrow><annotation encoding="application/x-tex">w=u+a</annotation></semantics></math>
+resultados sin acuse de vuelta. Ignora cuántos de esos
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math>
+resultados conserva el supervisor. Quedan
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>k</mi><mo>=</mo><mi>q</mi><mo>−</mo><mi>d</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">k=q-d\ge 0</annotation></semantics></math>
+consultas para el trabajo nuevo. El problema anterior permanece fijo. El
+aislamiento puede llegar después de cualquier paso y pueden perderse
+todos los avisos posteriores. Suponemos que, una vez acreditado el
+cierre, cada reserva pendiente y cada resultado ausente del registro
+requieren averiguar un bit independiente por su clave.</p>
+<p><strong>Se puede admitir una operación más en todos los estados
+compatibles con la observación si y solo si</strong>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>p</mi><mo>&lt;</mo><mi>c</mi><mspace width="2.0em"></mspace><mtext mathvariant="normal">y</mtext><mspace width="2.0em"></mspace><mi>p</mi><mo>+</mo><mi>w</mi><mo>&lt;</mo><mi>k</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+p&lt;c \qquad\text{y}\qquad p+w&lt;k.
+</annotation></semantics></math> La primera condición deja una plaza
+física. La segunda reserva una consulta para la nueva operación.
+Resolver mantiene constante
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>p</mi><mo>+</mo><mi>w</mi></mrow><annotation encoding="application/x-tex">p+w</annotation></semantics></math>.
+Registrar el resultado en el supervisor también. Solo el acuse reduce
+esa suma.</p>
+<p><strong>Por qué hay que contar los
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math>
+completos.</strong> Para cualquier regla fija de esos dos contadores se
+puede alcanzar la misma observación sin que el supervisor conserve
+ninguno de los
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math>
+resultados. Basta posponer cada registro invisible hasta justo antes del
+acuse que lo necesita y omitir los registros restantes. Incluso se
+pueden elegir libremente los
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math>
+bits ausentes. En ese caso hacen falta
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>d</mi><mo>+</mo><mi>p</mi><mo>+</mo><mi>w</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">d+p+w+1</annotation></semantics></math>
+consultas si se admite otra operación. Esa cantidad basta en todos los
+estados compatibles.</p>
+<p><strong>Qué significa que la regla sea máxima.</strong> Si otra regla
+de esos dos contadores respeta el tope físico y permite recuperar el
+plan tras cualquier prefijo con el mismo presupuesto de
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
+consultas, todos los estados que alcanza también se alcanzan con esta
+regla. Con
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>c</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">c=1</annotation></semantics></math>,
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>k</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">k=3</annotation></semantics></math>
+y tres escrituras ya resueltas sin acuse, se observan
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">p=0</annotation></semantics></math>
+y
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>w</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">w=3</annotation></semantics></math>.
+Aunque el supervisor ya conozca los tres resultados, el control debe
+frenar. Al volver un acuse,
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math>
+baja a dos. Comparamos estados alcanzables, sin medir el tiempo de
+espera.</p>
+</section>
+<section id="closing-qué-cambia-si-se-recuerda-cada-acuse" class="level3">
+<h3>Qué cambia si se recuerda cada acuse</h3>
+<p><strong>Acuses anónimos.</strong> El control recuerda cada admisión,
+cada resolución sin su valor y cada acuse individual. No ve claves,
+registros internos, intentos rechazados ni un reloj. Cada acuse confirma
+un resultado distinto. Aun con esa memoria, toda ejecución finita de una
+regla que respeta ambos límites tras cualquier prefijo es posible con
+los dos contadores, incluidos los mismos valores y registros ocultos. La
+razón es que posponer los registros como antes conserva incluso el orden
+de los sucesos visibles.</p>
+<p>Con
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>c</mi><mo>=</mo><mi>k</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">c=k=1</annotation></semantics></math>,
+si el supervisor ya guardó el primer resultado y se perdió el acuse,
+conocer directamente la cantidad de resultados sin registrar permite
+admitir la segunda operación. El ejemplo supone acceso inmediato a ese
+dato. No modela cómo comunicarlo.</p>
+<p><strong>Acuses numerados.</strong> Ahora se numeran los resultados
+desde uno al terminar y el supervisor los guarda de forma durable en ese
+orden, sin huecos. El acuse identifica una posición guardada. Los acuses
+pueden repetirse, faltar o llegar desordenados. Tras
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math>
+resoluciones, sea
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>
+la mayor posición acusada, o cero si no volvió ningún acuse. Cualquier
+cantidad de registros entre
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>
+y
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math>
+es compatible con la misma historia visible. Por tanto, el presupuesto
+de recuperación alcanza para
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>
+resultados independientes adicionales sin más avisos exactamente cuando
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>p</mi><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mi>f</mi><mo>−</mo><mi>h</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mi>m</mi><mo>≤</mo><mi>k</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+p+(f-h)+m\le k.
+</annotation></semantics></math> Para admitir una operación ahora se
+toma
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>m</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">m=1</annotation></semantics></math>
+y se exige además
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>p</mi><mo>&lt;</mo><mi>c</mi></mrow><annotation encoding="application/x-tex">p&lt;c</annotation></semantics></math>.</p>
+<p>Con una plaza, diez consultas libres y diez operaciones terminadas,
+un solo acuse de la primera posición deja margen para una operación
+nueva. El de la décima deja margen para diez, una por vez. La diferencia
+crece sin cota al aumentar el lote y el presupuesto. Es el principio
+conocido del acuse acumulativo.</p>
+<p><strong>Un hueco basta para fallar.</strong> Si solo se guardó el
+segundo resultado, su acuse ya no acredita el primero. Con dos plazas y
+dos consultas libres, la regla anterior admitiría dos operaciones más.
+Quedarían tres resultados por averiguar.</p>
+</section>
+</section>
+<section id="closing-qué-limita-cada-presupuesto" class="level2">
+<h2>Qué limita cada presupuesto</h2>
+<p>En esta sección, «por renovación» expresa un límite acumulado desde
+el inicio. En el intervalo entre dos renovaciones también cuentan las
+reservas anteriores. El ejemplo de la segunda subsección muestra por
+qué.</p>
+<section id="closing-sec:exposicion" class="level3">
+<h3>Cuántos efectos pueden quedar pendientes</h3>
+<p><strong>El número que se aprueba es un tope de reservas simultáneas.
+Limita los efectos posteriores a un corte, no el total.</strong> Una
+reserva es el permiso ya concedido para guardar un efecto con una clave.
+El tope
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>
+es la cantidad máxima de reservas sin resolver que una identidad puede
+tener a la vez. La pregunta de quien aprueba es qué compra ese
+número.</p>
+<p><strong>El enunciado, en el mismo modelo del cierre.</strong> Después
+del corte no entran reservas nuevas de la generación retirada, el
+inventario de las antiguas es completo y cada una se resuelve una sola
+vez, con un guardado o con una cancelación definitiva. Llamemos
+<em>adeudadas</em> a las reservas antiguas que todavía pueden guardar.
+Cada resolución, de cualquiera de los dos tipos, descuenta exactamente
+una (<code>ExposureClosure.stepOne</code>). En toda continuación finita,
+los efectos nuevos más lo que sigue adeudado no superan lo adeudado al
+corte (<code>runCount</code>). Por lo tanto, si al corte había como
+máximo
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>
+reservas adeudadas, habrá como máximo
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>
+efectos tardíos (<code>budget</code>).</p>
+<p><strong>Ejemplo.</strong> Con un tope de tres, el corte encuentra dos
+reservas sin resolver. Pueden guardarse las dos, una o ninguna. Nunca
+tres. El corte queda cerrado cuando las dos están resueltas, se hayan
+guardado o cancelado.</p>
+<p><strong>Es un techo, no un pronóstico.</strong> La cota se alcanza,
+porque todas las adeudadas pueden guardarse (<code>tight</code>).
+También pueden cancelarse todas y no dejar ningún efecto
+(<code>noneToo</code>). El modelo admite cualquiera de los dos extremos
+y no dice cuál ocurrirá. Cerrar equivale a no adeudar nada
+(<code>closedExactly</code>, y <code>clearExactly</code> con la prueba
+de cierre de <code>ClosureView</code>). Mientras quede una reserva
+adeudada, un efecto tardío sigue siendo posible
+(<code>owedLate</code>).</p>
+<p><strong>Qué se supone.</strong> Son cuatro hipótesis del modelo de
+cierre, y cada una tiene su apoyo en otro lugar.</p>
+<ul>
+<li><p><em>El tope vale en el momento del corte.</em> En
+<code>ExposureClosure</code> es una hipótesis sobre el estado. El modelo
+de admisión <code>Exposure</code>, que rechaza una reserva cuando ya hay
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>
+sin resolver, la cumple en todo estado que alcanza
+(<code>ExposureBridge.capHolds</code>). Con esa admisión la cota vale
+sin suponer nada sobre el corte (<code>ExposureBridge.budget</code>). La
+correspondencia entre los dos modelos es de cantidades: toda
+continuación del modelo de admisión después del corte tiene una del
+modelo de cierre con los mismos efectos tardíos y las mismas reservas
+adeudadas (<code>ExposureBridge.simulate</code>). No empareja clave por
+clave, y el modelo de admisión no tiene cancelación.</p></li>
+<li><p><em>Cada clave se usa una vez.</em> Está en la forma del paso:
+una reserva resuelta no vuelve a quedar pendiente. Para una sola clave,
+<code>Cut.once</code> prueba que hay a lo sumo un efecto.</p></li>
+<li><p><em>No hay reserva nueva después del corte.</em> Para una clave,
+<code>Cut.holds</code> lo prueba mientras no haya readmisión. Con
+readmisión esta cuenta deja de valer.</p></li>
+<li><p><em>El inventario es completo.</em> Una reserva antigua que no
+figura no está contada.</p></li>
+</ul>
+<p>Excluir no cancela. <code>Cut.late</code> muestra una reserva
+autorizada antes de la exclusión que guarda después. Por eso el tope
+hace falta aunque el corte funcione.</p>
+<p><strong>Qué no limita el tope.</strong></p>
+<ul>
+<li><p><em>El total de efectos.</em> Una sola plaza que se devuelve al
+resolver admite cualquier lista finita de desenlaces, uno tras otro, y
+por lo tanto cualquier cantidad de efectos
+(<code>SlotRelease.silent</code>). El total anterior al corte lo limita
+otro número, la asignación
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>
+por renovación: como máximo
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>
+efectos por cada renovación concedida (<code>Allowance.lifetime</code>),
+y esa cota también se alcanza (<code>Allowance.tight</code>).</p></li>
+<li><p><em>Varias identidades.</em> El tope es por identidad y los topes
+se suman: con dos identidades, lo adeudado en conjunto puede llegar a
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><msub><mi>c</mi><mi>A</mi></msub><mo>+</mo><msub><mi>c</mi><mi>B</mi></msub></mrow><annotation encoding="application/x-tex">c_A + c_B</annotation></semantics></math>.
+Un tope compartido
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>
+menor que esa suma baja la exposición conjunta, pero tiene un precio,
+que el modelo <code>SharedCap</code> hace exacto para dos identidades.
+Los efectos tardíos de la identidad excluida son a lo sumo el menor
+entre su tope y
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>
+(<code>lateBound</code>). Si
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><msub><mi>c</mi><mi>A</mi></msub><mo>+</mo><msub><mi>c</mi><mi>B</mi></msub><mo>≤</mo><mi>C</mi></mrow><annotation encoding="application/x-tex">c_A + c_B \le C</annotation></semantics></math>,
+el tope compartido nunca rechaza a la otra identidad
+(<code>independent</code>), y entonces tampoco baja la exposición. Si
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>C</mi><mo>&lt;</mo><msub><mi>c</mi><mi>A</mi></msub><mo>+</mo><msub><mi>c</mi><mi>B</mi></msub></mrow><annotation encoding="application/x-tex">C &lt; c_A + c_B</annotation></semantics></math>,
+existe un estado alcanzable con las
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>
+plazas ocupadas y una identidad todavía por debajo de su propio tope
+(<code>mustInterfere</code>). Si
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><msub><mi>c</mi><mi>A</mi></msub><mo>≥</mo><mi>C</mi></mrow><annotation encoding="application/x-tex">c_A\ge C</annotation></semantics></math>,
+A puede ocupar todas las plazas y su exclusión deja a B sin poder
+reservar en el paso siguiente (<code>cutKeepsBlock</code>). Mientras
+estén todas ocupadas, B no puede reservar (<code>noReserve</code>).
+Guardar o cancelar libera una plaza. Si B está por debajo de su tope,
+puede reservar justo después de cancelar una reserva de A excluida
+(<code>release</code>). Nada de esto es nuevo como principio. La
+restricción conjunta ya aparece en el <a
+href="https://www.rfc-editor.org/rfc/rfc4125.html#section-3">RFC 4125,
+§3</a>, que dice cuándo el total compartido sobra, y la documentación de
+<a
+href="https://github.com/rabbitmq/rabbitmq-website/blob/48a238e7d8636ad5bd2de12719a6eb23208a0d2f/versioned_docs/version-4.1/consumers.md?plain=1#L361-L363">RabbitMQ
+4.1</a> ya indica que retirar un consumidor deja pendientes sus entregas
+anteriores. Aquí se prueba cuánto puede guardar todavía la identidad
+excluida y se exhibe un estado en que sus reservas impiden admitir a la
+otra.</p></li>
+<li><p><em>El alcance de cada permiso.</em> El modelo cuenta efectos y
+no los mide. Un efecto puede ser una fila o una exportación completa. Lo
+que puede salir después del corte es
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>
+veces lo que permite una sola autorización, y ese alcance se decide en
+otra parte.</p></li>
+<li><p><em>El tiempo.</em> Nada acota cuánto tarda en resolverse una
+reserva adeudada (<code>Cut.delay</code>).</p></li>
+</ul>
+<p><strong>Qué puede concluir quien aprueba un número.</strong> Si las
+cuatro hipótesis valen en el sistema, aprobar
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>
+significa aceptar como máximo
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>
+efectos después de registrado el corte por cada identidad cortada, cada
+uno dentro de lo que permite una autorización. Aprobar
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>
+significa aceptar como máximo
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>
+efectos por cada renovación que la autoridad conceda. Conviene pedir los
+tres datos juntos:
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>,
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>
+y el alcance máximo de una autorización.</p>
+<p><strong>Qué no puede concluir.</strong> Que esos efectos vayan a
+ocurrir, ni con qué frecuencia. Cuánto daño hace cada uno. Cuántos
+efectos habrá en toda la vida del trabajador. Cuánto tardará el cierre.
+Ni que un sistema real cumpla las hipótesis: Lean las comprueba sobre el
+modelo, y ninguna ejecución se probó para esta sección. Un tope menor
+reduce la exposición y también el trabajo sano que puede estar en curso
+a la vez; con
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>c</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">c=1</annotation></semantics></math>
+las escrituras van de a una.</p>
+<p><strong>Qué hay de nuevo y qué no.</strong> Limitar las solicitudes
+pendientes con plazas es una técnica conocida, y la cuenta es elemental:
+cada efecto tardío gasta una reserva que ya existía. Lo que aporta esta
+sección es enunciarla en el mismo modelo que define el cierre, separar
+el tope de la asignación y decir qué deja sin limitar cada uno.</p>
+</section>
+<section id="closing-qué-ocurre-entre-dos-renovaciones" class="level3">
+<h3>Qué ocurre entre dos renovaciones</h3>
+<p>La autoridad concede
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>
+autorizaciones por renovación. El saldo sin usar caduca al renovar, pero
+las reservas ya concedidas siguen en pie. Desde el inicio, con
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
+renovaciones hay a lo sumo
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>B</mi><mi>r</mi></mrow><annotation encoding="application/x-tex">Br</annotation></semantics></math>
+efectos (<code>Allowance.lifetime</code>). En cambio, si justo al
+renovar quedan
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
+reservas antiguas, el número de efectos hasta la próxima renovación
+queda acotado por
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>B</mi><mo>+</mo><mi>p</mi></mrow><annotation encoding="application/x-tex">B+p</annotation></semantics></math>
+(<code>Carry.interval</code>).</p>
+<p><strong>Un ejemplo con una sola plaza.</strong> Sea
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>B</mi><mo>=</mo><mi>c</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">B=c=1</annotation></semantics></math>.
+Antes de la segunda renovación se reserva la primera escritura. Tras
+renovar, se guarda, queda libre la plaza y se reserva y guarda la
+segunda. Hubo dos efectos entre la segunda y la tercera renovación,
+aunque cada renovación concedió una sola autorización
+(<code>Carry.twoSaves</code>). La regla que permite volver a reservar en
+este ejemplo libera la plaza al guardar. Si se espera un acuse, hay que
+justificar también su entrega.</p>
+</section>
+<section id="closing-sec:reunir" class="level3">
+<h3>Cuánto cuesta reunir un bit de cierre</h3>
+<p><strong>La respuesta cabe en un bit. Obtenerla puede exigir dos bits
+por reserva.</strong> El cálculo de informes supone que alguien ya
+conoce el estado completo. Consideremos otra pregunta, previa al
+informe. De las reservas antiguas, ¿queda alguna que aún pueda guardar?
+Si la lista es completa, se bloquearon las nuevas admisiones y una
+reserva invalidada nunca revive, una respuesta negativa certifica el
+cierre de escrituras de ese lote.</p>
+<p><strong>Dos registros.</strong> Un intento requiere tanto la admisión
+continua de su nodo como el permiso continuo sobre su objeto. Una baja
+invalida ese intento incluso si luego se restablece el permiso.
+Suponemos que estos son los únicos dos requisitos que faltan para
+guardar. Un registro conoce las admisiones y otro los permisos. Ambos
+conocen las parejas del lote y todos los subconjuntos son posibles en
+cada lado, independientemente. Cada registro envía un único mensaje
+determinista sin ver el del otro. El destino debe acertar siempre, sin
+información adicional ni consultas.</p>
+<p><strong>Ejemplo.</strong> El nodo 1 tiene una reserva sobre X y el 2
+sobre Y. Si solo el nodo 1 conserva admisión y solo Y conserva permiso,
+ambos registros tienen alguna respuesta positiva, pero ninguna reserva
+sirve. Si en cambio se conserva X en lugar de Y, la escritura del nodo 1
+sigue siendo posible. Si las cuatro combinaciones estuvieran reservadas,
+bastaría un bit de cada registro indicando si conserva algún elemento
+(<code>Survivors.complete</code>).</p>
+<p><strong>Cota exacta para parejas disjuntas.</strong> Para
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
+reservas con nodos y objetos todos distintos, cada registro debe
+distinguir sus
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><msup><mn>2</mn><mi>k</mi></msup><annotation encoding="application/x-tex">2^k</annotation></semantics></math>
+subconjuntos. Si confundiera dos, el otro podría conservar únicamente la
+contraparte de un elemento en que difieren. La respuesta cambiaría con
+los mismos mensajes. Es la separación que prueba
+<code>Survivors.disjoint</code>. Por conteo, fuera de Lean, se necesitan
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
+bits por lado a longitud fija. Enviar un indicador por elemento alcanza.
+Se cuentan los mensajes al destino, sin incluir el costo de mantener
+registros fiables y referidos al mismo instante.</p>
+<p><strong>¿Importa cuándo se devuelve la plaza?</strong> Para el mismo
+lote y las mismas historias posibles, la distinción anterior se
+mantiene. Con una ventana común de
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>
+plazas, ambas reglas admiten llenar las
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>
+antes de resolver ninguna. Si esas reservas son parejas disjuntas y
+siguen siendo posibles todas las combinaciones, reunir la respuesta
+cuesta
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mn>2</mn><mi>c</mi></mrow><annotation encoding="application/x-tex">2c</annotation></semantics></math>
+bits en el peor caso bajo cualquiera de las dos reglas. Esperar el acuse
+limita además los desenlaces desconocidos. Un acuse de una operación ya
+resuelta no informa por sí solo sobre el permiso de otra pendiente. Esta
+comparación es condicional. Los modelos de plazas y permisos se
+verificaron por separado. Una barrera común que invalide todas las
+reservas suprime la necesidad de esta consulta.</p>
+<p><strong>Antecedentes.</strong> El caso disjunto equivale a preguntar
+si dos conjuntos se intersecan (<a
+href="https://theory.stanford.edu/~tim/w15/l/l1.pdf#page=14">Roughgarden,
+proposición 9.1</a>, aplicada a cada emisor). Para lotes arbitrarios,
+<code>Survivors.necessary</code> y <code>Survivors.summary</code>
+caracterizan los mensajes por los conjuntos de vecinos que alcanzan los
+extremos vigentes. Su conteo está estudiado en <a
+href="https://people.engr.tamu.edu/j-chen3/iwpec2009/images/21.pdf#page=4">Bui-Xuan,
+Telle y Vatshelle, <em>Boolean-width of graphs</em></a>. Usamos estos
+resultados conocidos para mostrar qué puede ocultar un informe
+breve.</p>
+</section>
+</section>
+<section id="closing-quién-conserva-la-prueba-de-una-escritura" class="level2">
+<h2>Quién conserva la prueba de una escritura</h2>
+<p>La idea de limitar las solicitudes pendientes mediante plazas ya se
+usa en <a
+href="https://www.rfc-editor.org/rfc/rfc8881.html#section-2.10.6.1">NFSv4.1
+(RFC 8881, secciones 2.10.6.1 y 2.10.6.2)</a>. En cada sesión, el
+cliente deja como máximo una solicitud pendiente por plaza. El número de
+secuencia permite distinguir un reintento de una solicitud nueva y saber
+cuándo descartar la respuesta anterior. La posibilidad de repetir la
+respuesta depende de qué se haya guardado en la caché.</p>
+<p><a
+href="https://web.eecs.umich.edu/~manosk/assets/papers/rifl.pdf">Lee y
+colaboradores, <em>Implementing Linearizability at Large Scale and Low
+Latency</em> (SOSP 2015, sección 3 y figuras 3 y 4)</a>, describen en
+RIFL otro antecedente directo. El servidor registra el resultado y los
+cambios en una misma operación atómica. Un reintento conserva su
+identificador y debe poder localizar ese registro. El cliente comunica
+cuál es la primera solicitud aún incompleta. El servidor puede descartar
+los registros anteriores porque el cliente se compromete a no volver a
+intentarlos.</p>
+<p>Aquí el trabajador puede quedar aislado y quien reanuda es un
+supervisor distinto. Que el trabajador haya recibido la respuesta deja
+abierta la pregunta de si el supervisor la conserva. Estudiamos dos
+costes de elegir cuándo devolver la plaza. Devolverla al resolver
+permite acumular resultados desconocidos aun con una sola plaza. Exigir
+confirmación del supervisor acota ese número, pero la pérdida del acuse
+de vuelta puede detener trabajo sano aunque el supervisor ya sepa todos
+los resultados.</p>
+<p>El recuento de informes iniciales usa el límite elemental de
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><msup><mn>2</mn><mi>q</mi></msup><annotation encoding="application/x-tex">2^q</annotation></semantics></math>
+hojas para
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
+preguntas binarias. El coste de reunir los datos antes de emitir ese
+informe es otra cuestión. Para dos registros independientes usamos el
+criterio de <a href="https://arxiv.org/pdf/0912.2820v3">Appuswamy y
+colaboradores, <em>Network Coding for Computing: Cut-Set Bounds</em>,
+definiciones 1.5 y 1.6</a>. Si algún valor del segundo registro cambia
+la respuesta al sustituir una entrada del primero por otra, el primer
+registro debe distinguirlas. Estos argumentos son conocidos. La
+comparación aquí fija quién conserva la evidencia y qué se puede decidir
+si se pierden los avisos.</p>
+<p>La suma de costes es conocida. Para claves finitas, el <a
+href="https://arxiv.org/pdf/1004.0105#page=3">teorema 1 de Jain, Klauck
+y Santha (2010)</a> se aplica tomando el plan anterior como un bloque y
+cada nueva clave como otro bloque independiente. En Lean demostramos el
+caso de recuperación y lo usamos para distinguir las consultas
+disponibles de las plazas libres.</p>
+<p><strong>Por qué basta la regla de admisión.</strong> El <a
+href="https://users.ece.utexas.edu/~garg/des/scl1.pdf#page=6">teorema 3
+de Brandt y colaboradores</a> descarta las ejecuciones que en algún paso
+se ven iguales a una que infringe el límite. Con acuses individuales
+anónimos, en el peor caso hay que consultar los
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>w</mi><annotation encoding="application/x-tex">w</annotation></semantics></math>
+resultados sin acuse. Por eso se exige
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>p</mi><mo>+</mo><mi>w</mi><mo>≤</mo><mi>k</mi></mrow><annotation encoding="application/x-tex">p+w\le k</annotation></semantics></math>
+tras cada paso. Solo admitir aumenta esa suma. Resolver pasa una
+operación de pendiente a resuelta sin acuse, registrarla no cambia lo
+que ve el control y recibir el acuse reduce la suma. El control puede
+imponer el límite al admitir, sin impedir otros pasos. De ahí se deduce
+que recordar todo el historial visible no mejora los dos contadores.</p>
+<p>La reducción es un argumento escrito que se contrastó por enumeración
+en 427.680 casos. Lean comprueba la regla en el modelo, no la reducción.
+Lo que no encontramos en las fuentes leídas fue el contrato concreto de
+admisión con consultas de recuperación por clave.</p>
+</section>
+<section id="closing-qué-puede-decidir-el-supervisor" class="level2">
+<h2>Qué puede decidir el supervisor</h2>
+<p><strong>Ejemplo de lectura conjunta.</strong> Imaginemos dos plazas y
+una sola consulta después del cierre. El plan anterior ya se conoce, de
+modo que
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>d</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">d=0</annotation></semantics></math>
+y queda
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>k</mi><mo>=</mo><mi>q</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">k=q=1</annotation></semantics></math>
+para el trabajo nuevo. Ambas escrituras terminaron. No volvió ningún
+acuse al control. Comparemos tres situaciones con los mismos contadores
+de reservas pendientes y acuses recibidos, ambos en cero.</p>
+<ul>
+<li><p>Si el supervisor no sabe nada más de los dos resultados, siguen
+abiertos cuatro planes. Una consulta binaria no alcanza.</p></li>
+<li><p>Si antes del aislamiento conservó la relación entre A y B, con
+una consulta basta. Esta evidencia adicional queda fuera del modelo que
+devuelve plazas solo por acuses individuales.</p></li>
+<li><p>Si conservó los dos resultados, ya conoce el plan. Aun así, el
+control que espera los acuses sigue sin espacio para otra operación
+antes del corte.</p></li>
+</ul>
+<p>En los tres casos damos por acreditado el cierre de escrituras. El
+ejemplo compara modelos. La regla de dos contadores habría frenado la
+segunda admisión. Sin acuse, la primera escritura ocupa la única
+consulta disponible tanto si sigue pendiente como si ya terminó. El
+ejemplo no demuestra que exista un canal que mantenga fielmente la
+relación entre los dos resultados.</p>
+<section id="closing-guía-de-las-pruebas" class="level3">
+<h3>Guía de las pruebas</h3>
+<p>Los siguientes enunciados fueron comprobados en Lean 4.24. La
+correspondencia con un sistema real queda abierta. Los resultados sobre
+consultas presuponen el cierre de escrituras cuando se empieza a leer
+por clave. La regla de dos contadores conecta la admisión previa con el
+presupuesto de consultas bajo la hipótesis de bits independientes. Queda
+por demostrar que un protocolo concreto conserva esa interpretación de
+los datos y acredita el cierre.</p>
+<p><strong>Cierre y planes.</strong> <code>ClosureView.closure</code>,
+<code>ClosureView.receiptsMissPending</code>,
+<code>ClosureView.sameClosureDifferentPlans</code> y
+<code>RecoveryQueries.minimum</code>.</p>
+<p><strong>Devolución de plazas.</strong>
+<code>SlotRelease.silent</code>, <code>SlotRelease.invariant</code>,
+<code>SlotRelease.exactly</code>, <code>SlotRelease.contrast</code> y
+<code>SlotRelease.returnLost</code>.</p>
+<p><strong>Evidencia parcial.</strong> <code>RecoveryMargin.fits</code>,
+<code>RecoveryMargin.twoReads</code> y
+<code>RecoveryMargin.dependent</code>.</p>
+<p><strong>Admisión con dos contadores.</strong>
+<code>LocalAdmission.replay</code>,
+<code>LocalAdmission.projections</code>,
+<code>LocalAdmission.prefixSafe</code>,
+<code>LocalAdmission.exactRule</code>,
+<code>LocalAdmission.maximal</code> y
+<code>LocalAdmission.lost</code>.</p>
+<p><strong>Historia y acuses.</strong>
+<code>AdmissionHistory.replay</code>,
+<code>AdmissionHistory.traceCriterion</code>,
+<code>AdmissionHistory.signalSafe</code>,
+<code>AdmissionHistory.signalGain</code>,
+<code>OrderedRecords.interval</code>,
+<code>OrderedRecords.exactMargin</code>,
+<code>OrderedRecords.separation</code> y
+<code>OrderedRecords.hole</code>.</p>
+<p><strong>Dos identidades.</strong> <code>SharedCap.lateBound</code>,
+<code>SharedCap.independent</code>,
+<code>SharedCap.mustInterfere</code>, <code>SharedCap.noReserve</code>,
+<code>SharedCap.cutKeepsBlock</code> y
+<code>SharedCap.release</code>.</p>
+<p><strong>Exposición y registros.</strong>
+<code>ExposureBridge.capHolds</code>,
+<code>ExposureBridge.budget</code>,
+<code>ExposureBridge.simulate</code>,
+<code>ExposureClosure.clearExactly</code>,
+<code>ExposureClosure.budget</code>, <code>ExposureClosure.tight</code>,
+<code>Carry.interval</code>, <code>Carry.twoSaves</code>,
+<code>Exposure.afterCut</code>, <code>Exposure.budget</code>,
+<code>Exposure.tight</code> y <code>Survivors.disjoint</code>.</p>
+</section>
+</section>
+<section id="closing-alcance-y-pruebas" class="level2 unnumbered">
+<h2 class="unnumbered">Alcance y pruebas</h2>
+<p>Son borradores de investigación sobre modelos abstractos. No
+reivindicamos novedad científica. De los 31 resultados de los tres
+artículos, 16 eran conocidos, 12 aplican principios conocidos a estos
+modelos y en 3 casos no encontramos el enunciado exacto en las fuentes
+leídas. Esa ausencia no acredita prioridad. Las pruebas no verifican una
+implementación.</p>
+<p><a
+href="https://github.com/mr-pinpin/data-bastion-lean-lab-public/blob/main/papers/AdmissionHistory.lean">Consultar
+el modelo en Lean</a> y <a
+href="https://github.com/mr-pinpin/data-bastion-lean-lab-public/tree/main/papers">las
+instrucciones para repetir las pruebas</a>.</p>
+</section></article></main>
+<footer><a href="#inicio">Volver al inicio</a><a href="../../panorama/index.html">Los tres borradores</a></footer>
+</body></html>
