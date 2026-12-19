@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Novedades · Trabajadores contenidos · Data Bastion</title>
+<style>
+:root{font:17px/1.55 system-ui,sans-serif;color:#163344;background:#f7f6f0;--green:#006256;--rule:#c8d5d3}
+*{box-sizing:border-box}
+body{margin:auto;max-width:50rem;padding:0 clamp(1rem,4vw,2.4rem) 2rem;overflow-wrap:anywhere}
+header,footer{display:flex;align-items:baseline;justify-content:space-between;gap:.3rem 1rem;flex-wrap:wrap;font-size:.86rem}
+header{padding:1.3rem 0 .8rem;border-bottom:2px solid}
+header b,.label{font-size:.79rem;text-transform:uppercase;letter-spacing:.09em;font-weight:750}
+.label{color:var(--green);margin:1.9rem 0 .6rem}
+h1,h2{font-family:Georgia,serif;line-height:1.1;letter-spacing:-.025em;text-wrap:balance}
+h1{font-size:clamp(2rem,5.5vw,3.1rem);margin:0 0 .9rem}
+h2{font-size:clamp(1.5rem,3.8vw,1.95rem);margin:1.85rem 0 .75rem}
+p{margin:.6rem 0}
+.lead{font-size:1.12rem;max-width:60ch}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:.55rem;margin:1.25rem 0 1.55rem}
+a{color:var(--green);text-underline-offset:.2em}
+nav a{display:flex;align-items:center;justify-content:space-between;gap:.5rem;font-weight:650;padding:.78rem .95rem;border:1px solid #99b8b1;border-radius:.45rem;text-decoration:none;background:white}
+nav a:first-child{color:white;background:var(--green);border-color:var(--green)}
+nav a:hover{text-decoration:underline}
+a:focus-visible{outline:3px solid #ad5018;outline-offset:3px}
+aside{background:#e5f0eb;padding:.9rem 1.15rem;border-left:.24rem solid var(--green)}
+aside p{margin:.28rem 0}
+code{font-size:.94em}
+ol{list-style:none;padding:0;margin:0}
+li{display:grid;grid-template-columns:2.25rem 1fr;gap:.5rem;padding:.85rem 0;border-top:1px solid var(--rule)}
+li span{color:var(--green);font-variant-numeric:tabular-nums;font-weight:650}
+li p{margin:0}
+dl{margin:0}
+dt{font-weight:700;margin-top:.9rem}
+dd{margin:.1rem 0}
+footer{border-top:1px solid var(--rule);margin-top:1.8rem;padding-top:.9rem}
+@media(max-width:38rem){nav{grid-template-columns:1fr}nav a{padding:.62rem .85rem}aside{padding:.7rem .85rem}}
+</style>
+</head>
+<body>
+<header><b>Data Bastion</b><time datetime="2026-12-19">19 de diciembre de 2026</time></header>
+<main>
+<p class="label">Novedades · Trabajadores contenidos</p>
+<h1>Ya se pueden comprobar los 28 teoremas del manuscrito</h1>
+<p class="lead">En el modelo, el corte impide nuevas autorizaciones hasta la readmisión. Una escritura autorizada antes del corte todavía puede guardarse después.</p>
+<nav aria-label="Material publicado">
+<a href="https://mr-pinpin.github.io/data-bastion-report/manuscrito/">Leer el manuscrito v1.1 <span aria-hidden="true">→</span></a>
+<a href="https://github.com/mr-pinpin/data-bastion-lean-lab-public/tree/c3770f290f991a6cdea4792b1bf3215585149128/proofs">Ver las pruebas en Lean <span aria-hidden="true">↗</span></a>
+<a href="https://github.com/mr-pinpin/data-bastion-lean-lab-public/actions/runs/50449553007">Ver la ejecución aprobada <span aria-hidden="true">↗</span></a>
+<a href="https://github.com/mr-pinpin/data-bastion-lean-lab-public/blob/c3770f290f991a6cdea4792b1bf3215585149128/wiki/fuentes.md">Consultar las 14 fichas <span aria-hidden="true">↗</span></a>
+</nav>
+<aside aria-label="Alcance de la comprobación">
+<strong>Qué verificó la integración continua</strong>
+<p>El trabajo <code>manuscript</code> cotejó las 26 filas de la tabla con el mapa de pruebas. Lean comprobó que ninguno de los 28 teoremas citados depende de axiomas. El trabajo <code>check</code> verificó por separado dos ejemplos del laboratorio.</p>
+<p>Los resultados dependen de los supuestos del modelo. Falta demostrar que una implementación cumple esas reglas.</p>
+</aside>
+<section>
+<h2>Qué cambió en cada entrega</h2>
+<ol>
+<li><span aria-hidden="true">01</span><p><strong>Manuscrito v1.1.</strong> Se publicaron el HTML, el PDF y la fuente LaTeX con seis historias de fallo y nueve declaraciones de contribución. El manuscrito se conserva sin cambios.</p></li>
+<li><span aria-hidden="true">02</span><p><strong>Ejemplos y guías.</strong> Se incorporaron dos ejemplos independientes sobre autorización y reintentos, junto con las instrucciones y su comprobación automática.</p></li>
+<li><span aria-hidden="true">03</span><p><strong>Pruebas y bibliografía.</strong> Se añadieron los siete módulos de Lean, el mapa que conecta cada fila con sus teoremas o indica que sigue pendiente, la comprobación de las pruebas y las 14 fichas de fuentes.</p></li>
+</ol>
+</section>
+<section>
+<h2>Qué queda pendiente</h2>
+<dl>
+<dt>Siete filas sin teorema</dt>
+<dd>Diecinueve filas citan uno o más teoremas. Las otras siete siguen abiertas porque el manuscrito no presenta una demostración para ellas. El mapa las identifica, entre ellas el caso de una respuesta perdida.</dd>
+<dt>Cinco modelos posteriores</dt>
+<dd>Su incorporación requiere una revisión independiente de los enunciados y el consentimiento de sus autores.</dd>
+<dt>Identificación del modelo de IA por aporte</dt>
+<dd>Publicar este dato junto a cada declaración requiere el consentimiento de su autor para la nueva edición.</dd>
+</dl>
+</section>
+</main>
+<footer><span>Laboratorio de métodos formales</span><a href="https://github.com/mr-pinpin/data-bastion-lean-lab-public">Abrir el repositorio público</a></footer>
+</body>
+</html>
