@@ -1,0 +1,770 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Un gemelo formal de tres capas. Roles, decisión y canal · Data Bastion</title>
+<style>
+*{box-sizing:border-box}
+:root{--teal:#075957;--accent:#963a1e;--rule:#c2cfc8}
+body{color:#102e36;background:#fcfaf3;margin:auto;max-width:50rem;padding:0 5vw 3rem;font:1rem/1.52 system-ui;overflow-wrap:anywhere}
+header,footer,nav{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem 1rem;align-items:center}
+header,footer{border-bottom:2px solid currentColor;padding:1rem 0}
+footer{margin-top:2rem;border-top:1px solid var(--rule);border-bottom:none}
+a{color:var(--teal);font-weight:650;text-underline-offset:.19em}
+a:focus-visible{outline:3px solid var(--accent)}
+h1,h2,h3,h4{font-family:Georgia,serif;line-height:1.15;text-wrap:balance;font-weight:normal}
+h1{font-size:clamp(2.1rem,6vw,3.2rem);margin:.45rem 0 1rem;letter-spacing:-.03em}
+.tag{margin:1.8rem 0 0;color:var(--accent);font-weight:700}
+nav{justify-content:start;padding-bottom:1.3rem;border-bottom:1px solid var(--rule)}
+nav a{padding:.55rem .8rem}
+nav a:first-child{background:var(--teal);color:white;text-decoration:none;border-radius:.25rem}
+.full{max-width:69ch;margin:auto;font:1.2rem/1.62 Georgia,serif;counter-reset:chapter}
+.full h2,.full h3,.full h4{margin:1.7rem 0 .8rem;font-size:1.8rem}
+.full h2:before{counter-increment:chapter;content:counter(chapter) " · ";color:var(--accent)}
+.full h3,.full h4{font-size:1.45rem}
+.full p+p,article>p+p,figure p+p{margin-top:.85rem}
+.full a{font-weight:normal}
+.full code,.full pre{font-size:.88em;white-space:pre-wrap}
+.full [role=region],math[display=block]{overflow:auto;margin:1.2rem 0;max-width:100%}
+@media(max-width:38rem){.full [role=region]:before{content:"Si la tabla continúa, deslizá para leerla →";display:block;font:normal .87rem/1.5 system-ui;color:var(--teal);padding-bottom:.5rem}}
+.full table{border-collapse:collapse;font:1rem/1.4 system-ui,sans-serif;width:100%;overflow-wrap:normal}
+th,td{padding:.53rem .6rem;text-align:left;border-bottom:1px solid var(--rule)}
+th{background:#e4ece6}
+.full tr:nth-child(even){background:#f0f2ec}
+.full td:first-child{min-width:7.5rem}
+.full ol{margin-block:1rem}
+.full pre{padding:1rem;background:#edf0e9}
+
+@media(max-width:38rem){.full{font-size:1.12rem}}
+@media print{nav,footer{display:none}.full{font-size:11pt}}
+</style></head>
+<body id="inicio"><header><b>Data Bastion</b><a href="../../panorama/index.html">Todos los artículos</a></header>
+<main><p class="tag">Borrador de investigación · Sin reivindicación de novedad</p>
+<h1>Un gemelo formal de tres capas. Roles, decisión y canal</h1>
+<nav><a href="paper.pdf">Abrir PDF</a><a href="https://github.com/mr-pinpin/data-bastion-lean-lab-public/blob/main/papers/TwinCut.lean">Ver el modelo en Lean</a></nav>
+<article class="full">
+
+<p><strong>Retirar un rol no alcanza a un canal que ya está abierto,
+salvo que el canal lea algo que la baja toca.</strong> En un modelo
+ejecutable de tres capas (roles, una decisión de autorización y un canal
+con mensajes), demostramos cuatro cosas. Si la respuesta se calcula al
+abrir el canal y nada más, un usuario al que se le retiró el rol sigue
+produciendo efectos, sin cota. Un control que mire solo lo que quedó
+fijado al abrir puede ser seguro únicamente rechazando trabajo que la
+decisión hoy permitiría, y lo mismo le pasa si además lee un contador de
+cambios: el contador dice que algo cambió, no qué. Hay formas seguras de
+arreglarlo, y dos de ellas frenan trabajo sano. Y usar el contador como
+aviso para decidir otra vez, en lugar de como veredicto, da exactamente
+la respuesta de la decisión. El modelo es abstracto: no describe ningún
+producto ni ningún protocolo real. Nada de esto es nuevo como idea: los
+mecanismos y el riesgo están en la literatura que citamos más abajo. Lo
+que aporta el borrador es el enunciado exacto de cada garantía y de su
+costo, comprobado por máquina, con la decisión tomada como
+parámetro.</p>
+<section id="twin-un-ejemplo-que-se-puede-seguir" class="level2">
+<h2>Un ejemplo que se puede seguir</h2>
+<p>La usuaria tiene el rol <em>operador</em>. Una regla dice que ese rol
+permite <em>escribir</em>. La usuaria abre un canal y el sistema calcula
+en ese momento qué puede hacer: escribir, sí. Un administrador le retira
+el rol. El canal sigue abierto. La usuaria envía un mensaje que pide
+escribir.</p>
+<p>Lo que pasa depende de qué mira el sistema cuando llega el
+mensaje:</p>
+<div class="center">
+<div tabindex="0" role="region" aria-label="Tabla del artículo"><table style="width:88%;">
+<colgroup>
+<col style="width: 36%" />
+<col style="width: 26%" />
+<col style="width: 26%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Qué se mira al llegar el mensaje</th>
+<th style="text-align: left;">Mensaje de la usuaria tras la baja</th>
+<th style="text-align: left;">Costo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Solo la respuesta calculada al abrir</td>
+<td style="text-align: left;">Produce el efecto, y todos los que siga
+pidiendo</td>
+<td style="text-align: left;">Ninguna consulta después de abrir; rechaza
+trabajo permitido si el usuario gana un rol con el canal abierto</td>
+</tr>
+<tr>
+<td style="text-align: left;">La decisión, otra vez, con los roles de
+ahora</td>
+<td style="text-align: left;">Se rechaza</td>
+<td style="text-align: left;">Una decisión por mensaje</td>
+</tr>
+<tr>
+<td style="text-align: left;">Un contador por usuario, que cada cambio
+de roles incrementa</td>
+<td style="text-align: left;">Se rechaza</td>
+<td style="text-align: left;">Rechaza también tras un cambio que no
+quitó nada</td>
+</tr>
+<tr>
+<td style="text-align: left;">Nada más, pero el cambio de roles cierra
+el canal</td>
+<td style="text-align: left;">No hay canal</td>
+<td style="text-align: left;">Cierra también tras un cambio que no quitó
+nada</td>
+</tr>
+<tr>
+<td style="text-align: left;">El contador, y si cambió, la decisión otra
+vez</td>
+<td style="text-align: left;">Se rechaza</td>
+<td style="text-align: left;">A lo sumo una consulta por la apertura y
+una por cada cambio de roles, si guarda la respuesta</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>La columna del medio es, en las cinco filas, un resultado del modelo.
+El costo de las filas tercera y cuarta también. El de la segunda y la
+quinta está contado en un segundo archivo, que se describe al hablar de
+costos. En la primera, que no haya consultas se lee en la definición, y
+el rechazo de trabajo permitido lo demostró la lectura independiente con
+un ejemplo: la respuesta fijada al abrir puede quedar vencida en los dos
+sentidos. El resto del texto dice qué se demostró exactamente y con qué
+supuestos.</p>
+</section>
+<section id="twin-el-modelo" class="level2">
+<h2>El modelo</h2>
+<p>El modelo es una función: dado un estado y un evento, devuelve el
+estado siguiente. Por eso se puede ejecutar, y por eso cada resultado
+habla de <em>todas</em> las ejecuciones o exhibe una concreta. Tiene
+tres capas.</p>
+<p><strong>Roles.</strong> Hay usuarios, roles y permisos. El estado
+guarda qué usuario tiene qué rol. Dos eventos lo cambian: asignar un rol
+y retirarlo. Las reglas son fijas: cada una une un efecto (permitir o
+prohibir), un rol y un permiso.</p>
+<p><strong>Decisión.</strong> Es una función cualquiera que recibe las
+reglas, los roles de ahora y una petición (usuario y permiso), y
+responde sí o no. No fijamos cuál. Le pedimos tres propiedades, que son
+hipótesis de todos los teoremas:</p>
+<ol>
+<li><p>si responde sí, hay una regla de permiso satisfecha;</p></li>
+<li><p>si hay una regla de prohibición satisfecha, responde no;</p></li>
+<li><p>si hay una regla de permiso satisfecha y ninguna de prohibición,
+responde sí.</p></li>
+</ol>
+<p>Una regla está <em>satisfecha</em> cuando el usuario tiene su rol y
+la regla nombra el permiso pedido. Las tres propiedades tienen la forma
+de los teoremas básicos de autorización de Cedar. No importamos Cedar:
+sus teoremas son resultados de su propia especificación, y aquí su lugar
+lo ocupa un parámetro. Demostramos además que existe una decisión
+concreta que cumple las tres, de modo que las hipótesis no son
+vacías.</p>
+<p><strong>Canal.</strong> Un usuario abre un canal. Al abrirlo quedan
+fijadas tres cosas: quién lo abrió, la respuesta de la decisión para
+cada permiso en ese instante, y el valor del contador de ese usuario.
+Después llegan mensajes, cada uno pidiendo un permiso. Qué se comprueba
+al llegar un mensaje es la configuración. Hay cuatro: decidir otra vez;
+usar la respuesta fijada al abrir; comparar el contador y, si no cambió,
+usar la respuesta fijada, y si cambió, rechazar; o comparar el contador
+y, si cambió, decidir otra vez. Otra opción, independiente, hace que
+todo cambio de roles de un usuario cierre su canal.</p>
+<p><strong>El bit de auditoría.</strong> Cada efecto se anota con un
+bit: si la decisión, evaluada con los roles de ese mismo instante, lo
+habría rechazado. Lo llamamos efecto <em>vencido</em>. El bit no lo usa
+el sistema modelado. Es la vara con que medimos cada configuración.</p>
+<p><strong>Seguro y exacto.</strong> Usamos dos palabras con un sentido
+fijo. Un control es <em>seguro</em> si nunca deja pasar un efecto que la
+decisión, con los roles de ese instante, rechaza. Es <em>exacto</em> si
+además nunca rechaza uno que la decisión permite. Rechazar todo es
+seguro y no sirve para nada: por eso los resultados dicen siempre de
+cuál de las dos exigencias hablan.</p>
+</section>
+<section id="twin-resultados" class="level2">
+<h2>Resultados</h2>
+<p>Todos los nombres son teoremas de <code>Twin.lean</code>. Valen para
+cualquier conjunto de usuarios, roles y permisos, y para cualquier
+decisión que cumpla las tres propiedades. Los que dicen «en alguna
+ejecución» exhiben esa ejecución: son ejemplos concretos, con una sola
+regla de permiso, no afirmaciones sobre todas las reglas posibles.</p>
+<div class="center">
+<div tabindex="0" role="region" aria-label="Tabla del artículo"><table style="width:92%;">
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 67%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Teorema</th>
+<th style="text-align: left;">Qué dice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>fresh</code>,
+<code>freshFromStart</code></td>
+<td style="text-align: left;">Seguridad. Si cada mensaje se decide de
+nuevo, o se compara el contador en cada mensaje (rechazando o volviendo
+a decidir cuando cambió), o un cambio de roles cierra el canal, entonces
+en toda ejecución ningún efecto es vencido.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>unbounded</code></td>
+<td style="text-align: left;">Con la respuesta fijada al abrir y nada
+más, para todo
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+existe una ejecución con exactamente
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+efectos vencidos después de una sola baja. No hay cota.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>sameStream</code>,
+<code>localGuardWrong</code></td>
+<td style="text-align: left;">Dos ejecuciones dejan el mismo canal
+abierto, con los mismos datos fijados; en una el usuario conserva el rol
+y en la otra se lo retiraron. Por eso ningún control que lea solo lo
+fijado al abrir es exacto: en alguna ejecución deja pasar un efecto que
+la decisión hoy rechaza, o frena uno que hoy permite.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>safeGuardBlocks</code></td>
+<td style="text-align: left;">Si un control que lee solo lo fijado al
+abrir es seguro, entonces en alguna ejecución rechaza un mensaje que la
+decisión hoy permite.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>sameCounter</code>,
+<code>safeCounterGuardBlocks</code></td>
+<td style="text-align: left;">El usuario tiene dos roles y solo uno da
+el permiso. Perder uno o perder el otro deja el mismo canal y los mismos
+contadores, con decisiones opuestas. Por eso un control seguro que lea
+lo fijado al abrir <em>y además</em> el valor actual de todos los
+contadores también rechaza, en alguna ejecución, un mensaje
+permitido.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>refreshExact</code>,
+<code>refreshKeepsWork</code></td>
+<td style="text-align: left;">Si el control compara el contador y,
+cuando cambió, decide otra vez, entonces en todo estado alcanzable con
+un canal abierto el próximo mensaje produce su efecto exactamente cuando
+la decisión hoy lo permite. En la ejecución en que el contador solo
+frena trabajo sano, aquí el efecto se produce.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>nextRefused</code>,
+<code>nextAllowed</code></td>
+<td style="text-align: left;">Decidiendo en cada mensaje, pasa
+exactamente lo que la decisión permite en ese instante: ni más ni menos.
+Vale para cualquier decisión, cumpla o no las tres propiedades.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>counterOverBlocks</code></td>
+<td style="text-align: left;">Con el contador, tras un cambio que no
+quita nada (el mismo rol asignado otra vez) la decisión sigue
+permitiendo la petición, pero el canal abierto no produce nada hasta
+reabrirse.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>teardownOverBlocks</code></td>
+<td style="text-align: left;">Cerrando el canal en cada cambio ocurre lo
+mismo: la petición sigue permitida y no hay canal.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>byRole</code>,
+<code>notForbidden</code></td>
+<td style="text-align: left;">Un sí de la decisión implica que el
+usuario tiene, en ese instante, un rol que una regla de permiso une al
+permiso pedido, y que ninguna regla de prohibición está satisfecha.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>quarantine</code></td>
+<td style="text-align: left;">Tener un rol que una regla de prohibición
+une al permiso lo deniega, cualesquiera sean los demás roles. Sirve para
+modelar una cuarentena como un rol más.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ownRow</code></td>
+<td style="text-align: left;">La decisión sobre un usuario depende solo
+de los roles de ese usuario. Es lo que permite que un contador <em>por
+usuario</em> baste.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>defaultDeny</code></td>
+<td style="text-align: left;">Sin regla de permiso satisfecha, la
+respuesta es no. Se deduce de la primera propiedad.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>refCedarLike</code></td>
+<td style="text-align: left;">Una decisión concreta cumple las tres
+propiedades.</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<section id="twin-qué-garantía-compuesta-se-puede-enunciar"
+class="level3 unnumbered">
+<h3 class="unnumbered">Qué garantía compuesta se puede enunciar</h3>
+<p>Juntando <code>fresh</code> con <code>byRole</code> y
+<code>notForbidden</code>: en cualquiera de las configuraciones seguras,
+todo efecto registrado fue pedido por un canal cuyo usuario tenía,
+<em>en el instante del efecto</em>, un rol que alguna regla de permiso
+une a ese permiso, y ningún rol de prohibición para él. Esa es la
+garantía de extremo a extremo de las tres capas. Depende de tres
+supuestos que el modelo no demuestra: que el canal entrega mensajes de
+quien lo abrió, que la decisión cumple las tres propiedades, y que
+decidir y producir el efecto ocurren en un mismo paso.</p>
+</section>
+<section id="twin-qué-hace-falta-para-que-una-baja-alcance-un-canal-abierto"
+class="level3 unnumbered">
+<h3 class="unnumbered">Qué hace falta para que una baja alcance un canal
+abierto</h3>
+<p>Depende de qué se exija. El canal abierto, con todo lo que fijó al
+abrir, es idéntico antes y después de la baja
+(<code>sameStream</code>).</p>
+<p>Para la <em>seguridad</em> sola no hace falta información: rechazar
+siempre es seguro. Lo difícil es ser seguro sin frenar trabajo sano.
+<code>safeGuardBlocks</code> dice que con los datos del canal solamente
+no se puede: un control seguro rechaza, en alguna ejecución, trabajo
+permitido. El modelo muestra maneras de salir de ahí: que el control de
+cada mensaje lea algo que la baja modifica (los roles mismos, o un
+contador) o que la baja actúe sobre el canal (cerrarlo). Son maneras
+suficientes para la seguridad. No demostramos que sean las únicas: eso
+sería clasificar todos los protocolos posibles, y aquí solo hay cuatro
+configuraciones.</p>
+<p>Para la <em>exactitud</em> hace falta más. El contador avisa de que
+hubo un cambio, pero no de cuál: <code>sameCounter</code> da dos
+historias con el mismo canal y los mismos contadores, una en la que el
+permiso sigue y otra en la que se fue. Un control seguro que solo tenga
+eso debe rechazar en las dos (<code>safeCounterGuardBlocks</code>). Para
+acertar en ambas hay que conseguir más información. Volver a decidir es
+una manera, y <code>ownRow</code> acota cuánto hay que leer: con reglas
+fijas, alcanza con los roles del propio usuario.</p>
+<p>La lectura hecha para atacar estos resultados los reforzó.
+<code>CounterGuard.exactIff</code> fija las reglas, el usuario y el
+permiso, y deja elegir el control a medida: existe un control exacto que
+lea el canal y todos los contadores si y solo si la decisión niega ese
+permiso a ese usuario con cualquier conjunto de roles. Es decir, solo en
+el caso en que no hay nada que decidir. Con un solo rol, esa prueba usa
+que una baja redundante también mueve el contador; con dos roles no lo
+necesita.</p>
+</section>
+<section id="twin-qué-cuesta-cada-camino" class="level3 unnumbered">
+<h3 class="unnumbered">Qué cuesta cada camino</h3>
+<p>Las cuatro configuraciones seguras no son equivalentes. Dos son
+exactas: decidir en cada mensaje (<code>nextRefused</code>,
+<code>nextAllowed</code>) y comparar el contador para decidir otra vez
+solo si cambió (<code>refreshExact</code>). Las otras dos, el contador
+que rechaza y el cierre del canal, reaccionan a <em>cualquier</em>
+cambio de roles del usuario, también a los que no le quitan nada, y
+frenan trabajo permitido hasta que el canal se reabre
+(<code>counterOverBlocks</code>, <code>teardownOverBlocks</code>). Esos
+dos teoremas hablan del mensaje siguiente. La lectura independiente
+demostró el resto: sin una apertura nueva, ninguna secuencia de
+mensajes, altas, bajas y cierres vuelve a producir un efecto. El modelo
+no dice que alguien reabra, ni que al reabrir el permiso siga.</p>
+<p>Entre las dos exactas la diferencia es cuántas veces se consulta la
+decisión. <code>Twin</code> no lo cuenta, y su cuarta configuración no
+guarda la respuesta nueva: tras un cambio, cada mensaje posterior vuelve
+a decidir. Un segundo archivo, <code>TwinCost.lean</code>, agrega las
+dos cosas. Define un canal que, cuando un mensaje encuentra el contador
+cambiado, renueva lo que había fijado al abrir (el mismo usuario, con
+las respuestas y el contador de ahora) y después trata el mensaje con la
+comparación simple del contador. Y cuenta <em>consultas</em>: cada
+ocasión en que el canal lee los roles de ahora, sea una apertura o una
+renovación. No cuenta cuántos permisos se responden en esa ocasión.</p>
+<div class="center">
+<div tabindex="0" role="region" aria-label="Tabla del artículo"><table style="width:92%;">
+<colgroup>
+<col style="width: 32%" />
+<col style="width: 60%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Teorema</th>
+<th style="text-align: left;">Qué dice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>TwinCost.storedExact</code></td>
+<td style="text-align: left;">En toda ejecución, el canal que guarda su
+respuesta deja exactamente el mismo registro de efectos que decidir en
+cada mensaje.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>TwinCost.storedFresh</code></td>
+<td style="text-align: left;">Por lo tanto ningún efecto suyo es
+vencido.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>TwinCost.storedCost</code></td>
+<td style="text-align: left;">En toda ejecución hace a lo sumo una
+consulta por cada apertura y por cada cambio de roles, sea cual sea la
+cantidad de mensajes. No necesita ninguna hipótesis sobre la
+decisión.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>TwinCost.messageCost</code></td>
+<td style="text-align: left;">Decidir en cada mensaje hace
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+consultas para
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+mensajes con el canal abierto.</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>Tres aclaraciones. La cota cuenta los cambios de roles de cualquier
+usuario, aunque solo los del dueño del canal provocan una renovación: es
+una cota superior, no una cuenta exacta. A la decisión por mensaje no le
+contamos su apertura. Y que guardar una respuesta y renovarla cuando
+cambia una generación puede ahorrar consultas es conocimiento común de
+las cachés: aquí queda enunciado y comprobado para este modelo, junto
+con la igualdad de los registros, y nada más.</p>
+<p>No siempre ahorra. La lectura hecha para romper estos resultados dio
+las dos ejecuciones que lo muestran: abrir, cambiar un rol y enviar un
+mensaje son dos consultas para el canal que guarda y una para el que
+decide en cada mensaje; abrir y enviar dos mensajes sin cambios son una
+y dos. La cota de <code>TwinCost.storedCost</code> gana cuando hay
+muchos mensajes por cada cambio de roles.</p>
+</section>
+<section id="twin-dónde-dejan-de-valer-estos-resultados"
+class="level3 unnumbered">
+<h3 class="unnumbered">Dónde dejan de valer estos resultados</h3>
+<p>Cuatro ejemplos delimitan las hipótesis del modelo.</p>
+<ul>
+<li><p><strong>Una decisión que mira a otros usuarios rompe el contador
+por usuario y el cierre.</strong> Si el permiso de un usuario depende
+del rol de otro, retirar ese rol no mueve el contador del primero ni
+cierra su canal, y pasa un efecto vencido. Decidir en cada mensaje lo
+detiene. Una decisión así no cumple las tres propiedades;
+<code>ownRow</code> es justamente lo que la excluye.</p></li>
+<li><p><strong>Sin la tercera propiedad, <code>unbounded</code> no
+vale.</strong> Una decisión que rechaza siempre cumple las dos primeras
+y no deja ningún efecto vencido en esa ejecución (comprobado con un solo
+envío).</p></li>
+<li><p><strong>El cierre tiene que alcanzar todos los canales del
+usuario.</strong> El modelo tiene uno solo. Con dos, cerrar uno y
+olvidar el otro deja pasar un efecto vencido por el olvidado. Esto se
+comprobó fuera de la función de pasos del modelo, que solo conoce un
+canal: no contradice <code>fresh</code>, dice hasta dónde
+llega.</p></li>
+<li><p><strong>El contador se mueve con cada alta y cada baja, también
+las redundantes.</strong> Es deliberado: dar un rol que una regla
+prohíbe también puede quitar un permiso, así que un contador que solo
+contara bajas dejaría pasar ese caso. Esto último es un argumento sobre
+las definiciones, no un teorema comprobado.</p></li>
+</ul>
+</section>
+</section>
+<section id="twin-cortar-y-reanudar-dichos-como-cambios-de-rol"
+class="level2">
+<h2>Cortar y reanudar, dichos como cambios de rol</h2>
+<p>Este apartado une el modelo con la pregunta de la que salió: qué pasa
+con un canal ya abierto cuando se corta a un usuario, y qué pasa cuando
+se lo vuelve a habilitar. Tomamos dos roles distintos. Uno permite
+escribir. El otro, la <em>cuarentena</em>, lo prohíbe. Cortar a la
+usuaria es asignarle la cuarentena. Reanudar es retirársela. Los cuatro
+resultados están en <code>TwinCut.lean</code> y son corolarios de los
+anteriores: no agregan ninguna idea, dicen qué hace cada configuración
+en este caso.</p>
+<div class="center">
+<div tabindex="0" role="region" aria-label="Tabla del artículo"><table style="width:92%;">
+<colgroup>
+<col style="width: 32%" />
+<col style="width: 60%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Teorema</th>
+<th style="text-align: left;">Qué dice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>TwinCut.cutCloses</code></td>
+<td style="text-align: left;">En cualquiera de las configuraciones
+seguras y en todo estado alcanzable, mientras quien abrió el canal tiene
+la cuarentena, un mensaje que pide el permiso no produce ningún efecto.
+El corte alcanza el canal abierto.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>TwinCut.cutMissed</code></td>
+<td style="text-align: left;">Con la respuesta fijada al abrir y nada
+más, un canal abierto antes del corte sigue produciendo efectos durante
+la cuarentena:
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+efectos vencidos, para todo
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>TwinCut.resumeExact</code></td>
+<td style="text-align: left;">Con el contador que hace decidir de nuevo,
+en un mismo canal: el mensaje enviado durante la cuarentena no produce
+nada, y el enviado después de levantarla produce su efecto, sin
+reabrir.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>TwinCut.resumeBlocked</code></td>
+<td style="text-align: left;">Con el contador que rechaza, después de
+levantar la cuarentena la decisión vuelve a permitir, pero el canal que
+estuvo abierto durante el corte no produce nada.</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>Cortar y reanudar son dos exigencias distintas. Todas las
+configuraciones seguras cortan. Solo las exactas reanudan sin que el
+usuario haga nada; las otras dos lo obligan a abrir un canal nuevo. Eso
+puede ser justo lo que se quiere después de un corte, porque abrir de
+nuevo es volver a identificarse, pero es una decisión de diseño y no una
+consecuencia inevitable.</p>
+<p>Lo que este apartado no dice. Aquí decidir y producir el efecto son
+un solo paso, así que no hay escrituras autorizadas antes del corte y
+todavía sin aplicar: ese caso es el de la sección sobre la réplica y el
+de los otros dos artículos. La cuarentena se asigna sin demora y quien
+controla la ve en el acto. Y hay un solo canal: cortar a un usuario con
+varios exige alcanzarlos a todos.</p>
+</section>
+<section id="twin-qué-significa-retirar-un-rol-en-una-sesión-abierta"
+class="level2">
+<h2>Qué significa retirar un rol en una sesión abierta</h2>
+<p>En el modelo básico de control de acceso por roles (RBAC), los roles
+activos de una sesión deben estar entre los asignados al usuario. <a
+href="https://csrc.nist.gov/csrc/media/projects/role-based-access-control/documents/rbac-std-draft.pdf">Ferraiolo
+y colaboradores, <em>A Proposed Standard for Role-Based Access
+Control</em> (borrador de 2000, páginas 7, 8 y 26)</a>, ya distinguen
+tres opciones para la operación <code>DeassignUser</code>. El sistema
+puede esperar a que terminen las sesiones afectadas, terminarlas por la
+fuerza o desactivar el rol en ellas. La formalización del borrador
+ilustra la segunda opción. Por tanto, debemos distinguir la solicitud de
+baja del instante en que se hace efectiva. Además, otro rol puede seguir
+concediendo el mismo permiso.</p>
+<p><a
+href="https://www.amazon.science/publications/how-we-built-cedar-a-verification-guided-approach">Disselkoen
+y colaboradores, <em>How We Built Cedar</em> (2024, propiedades 1 a
+3)</a>, y la <a
+href="https://github.com/cedar-policy/cedar-spec/blob/b182068fb59ab06789b565e177156b7abceeafce/cedar-lean/Cedar/Thm/Authorization.lean">especificación
+Lean de Cedar</a> describen garantías sobre una evaluación. Una
+prohibición satisfecha prevalece, sin permiso satisfecho se deniega y
+toda autorización requiere un permiso satisfecho. Las garantías se
+refieren a la solicitud, las entidades y las políticas suministradas. En
+nuestra composición las propiedades de la función de decisión son
+hipótesis. Los teoremas de Cedar siguen siendo resultados de su propia
+especificación.</p>
+<p>Según las guías de <a
+href="https://grpc.io/docs/guides/auth/">autenticación</a> y de <a
+href="https://grpc.io/docs/what-is-grpc/core-concepts/">conceptos
+básicos de gRPC</a>, una llamada puede transportar varios mensajes y las
+credenciales pueden asociarse al canal o a la llamada. Estudiamos qué
+ocurre si el canal fija la identidad al abrirse y el rol cambia entre
+dos mensajes. Para que la decisión refleje la baja efectiva, importa qué
+asignaciones y políticas recibe al evaluar cada operación. Sigue siendo
+una obligación aparte vincular esa decisión al efecto si la escritura
+queda pendiente.</p>
+<p>Las tres opciones del estándar de RBAC para una baja con sesiones
+activas tienen cada una su fila en nuestro ejemplo. <em>Esperar</em> a
+que la sesión termine es la respuesta fijada al abrir:
+<code>unbounded</code> dice lo que cuesta si mientras tanto el permiso
+se sigue usando. <em>Terminar</em> la sesión es el cierre del canal:
+<code>fresh</code> dice que es seguro y <code>teardownOverBlocks</code>
+lo que cuesta. <em>Desactivar</em> el rol en la sesión exige que el
+control de cada mensaje se entere del cambio:
+<code>safeGuardBlocks</code> dice que con los datos de la sesión
+solamente eso se paga rechazando trabajo permitido.</p>
+<section id="twin-qué-se-sabía-ya-fuente-por-fuente"
+class="level3 unnumbered">
+<h3 class="unnumbered">Qué se sabía ya, fuente por fuente</h3>
+<p>Resumimos qué cubre cada una y en qué difiere lo demostrado aquí.</p>
+<ul>
+<li><p><strong>La sesión de roles.</strong> <a
+href="https://www.cs.purdue.edu/homes/ninghui/readings/AccessControl/ANSI%2BINCITS%2B359-2004.pdf">ANSI
+INCITS 359-2004</a>, §5.1 y §6.1.1 (página 13), mantiene las tres
+opciones del borrador de 2000 y deja la elección a quien implementa.
+Aquí cada opción tiene un enunciado comprobado de lo que garantiza y de
+lo que cuesta.</p></li>
+<li><p><strong>Comprobar durante el uso.</strong> <a
+href="https://www.cs.virginia.edu/~evans/cs551/saltzer/">Saltzer y
+Schroeder (1975)</a>, principio de mediación completa, ya piden revisar
+cada acceso y mantener al día las decisiones guardadas cuando cambia la
+autoridad. <a
+href="https://profsandhu.com/journals/tissec/p128-park.pdf">Park y
+Sandhu (2004)</a>, §§3.4 y 4.2, separan autorizar antes del uso de
+autorizar durante el uso; <a
+href="https://www.profsandhu.com/cs5323_s17/p351-zhang.pdf">Zhang y
+colaboradores (2005)</a>, §6, formalizan en lógica temporal que un uso
+en curso pasa a revocado cuando dejan de cumplirse sus condiciones.
+<code>fresh</code> con decisión por mensaje es esa idea. La diferencia:
+aquí cada mensaje es un pedido nuevo y el rechazo de uno no cierra el
+canal.</p></li>
+<li><p><strong>Decisiones guardadas.</strong> <a
+href="https://people.ece.ubc.ca/qiangw/publications/hpdc07-paper.pdf">Wei,
+Ripeanu y Beznosov (2007)</a>, §3.6.3, descartan de una caché las
+respuestas del usuario afectado y conservan las demás. Es el antecedente
+de <code>ownRow</code> y del contador por usuario. <a
+href="https://ceid.utsa.edu/rkrishnan/wp-content/uploads/sites/27/2017/08/fmse08.pdf">Krishnan
+y colaboradores (2008)</a>, §§3.2.2–3.2.4, exigen evaluar con atributos
+al día entre el pedido y la ejecución. Aquí pedido y efecto ocurren en
+un mismo paso; el efecto diferido es la sección siguiente.</p></li>
+<li><p><strong>Contadores de generación.</strong> <a
+href="https://www.usenix.org/legacy/event/osdi06/tech/full_papers/burrows/burrows.pdf">Burrows
+(2006)</a>, §2.4, describe cómo un receptor contrasta la generación de
+un bloqueo. Es el antecedente directo de la configuración con contador.
+En <a
+href="https://storage.googleapis.com/gweb-research2023-media/pubtools/5068.pdf">Zanzibar
+(2019)</a> la versión asociada al contenido exige una vista de permisos
+al menos tan reciente como ese punto. Eso deja abierta una baja
+posterior: es una relación distinta de la igualdad con la generación
+vigente.</p></li>
+<li><p><strong>Avisos de revocación.</strong> <a
+href="https://openid.net/specs/openid-caep-1_0.html">OpenID CAEP
+1.0</a>, §§3.1 y 3.2, define los avisos de sesión revocada. Definir el
+aviso no garantiza que quien controla ya lo aplicó al mensaje siguiente;
+el modelo no tiene esa demora.</p></li>
+<li><p><strong>La tercera propiedad de la decisión.</strong> En la
+especificación de Cedar, las dos primeras propiedades corresponden a
+<code>allowed_only_if_explicitly_permitted</code> y
+<code>forbid_trumps_permit</code>. La tercera necesita la dirección
+suficiente de
+<code>allowed_iff_explicitly_permitted_and_not_denied</code>. Con
+<code>default_deny</code> y las dos primeras no alcanza: una decisión
+que rechaza siempre las cumple.</p></li>
+</ul>
+<p><strong>Qué no es nuevo, dicho sin vueltas.</strong> Los cuatro
+mecanismos (decidir en cada acceso, comparar una generación, terminar la
+sesión, invalidar una respuesta guardada y volver a decidir) son
+conocidos, y también el riesgo de conservar permisos viejos. Que dos
+estados indistinguibles para quien controla exijan respuestas distintas
+es un argumento elemental sobre la información disponible. No afirmamos
+novedad en nada de eso. En las fuentes leídas no encontramos el mismo
+conjunto de enunciados comprobado por máquina; no haberlo encontrado no
+prueba que no exista. Lo que este borrador hace es poner las tres capas
+en un mismo modelo ejecutable, con la decisión como parámetro, separar
+seguridad de exactitud, y dar para cada opción un enunciado comprobado
+de su garantía y de su costo.</p>
+</section>
+</section>
+<section id="twin-sec:replica" class="level2">
+<h2>Si la escritura espera en otra réplica</h2>
+<p><strong>Un mensaje aceptado a tiempo puede convertirse en una
+escritura vencida.</strong> Cambiemos el ejemplo de la usuaria. Ahora
+envía el mensaje mientras todavía es operadora. El canal vuelve a
+decidir y registra una aceptación correcta. Una réplica guarda el cambio
+como provisional. Antes de que el destino lo haga definitivo, la usuaria
+pierde el único rol que le permitía escribir.</p>
+<p>En esta extensión, la entrada del registro del canal representa la
+aceptación provisional. El efecto irreversible ocurre después. El
+destino compara la revisión de la respuesta con la revisión vigente en
+el mismo paso en que aplica. Si ambas dicen 10, acepta la respuesta
+anterior aun cuando el rol haya desaparecido. Si la baja lleva la
+revisión a 11, rechaza ese intento. Lean reproduce las dos salidas con
+las reglas del ejemplo (<code>TwinApply.staged</code>).</p>
+<p><strong>Qué debe garantizar la revisión.</strong> Fijemos la vista
+que produjo la respuesta y la vista vigente al aplicar. Consideremos
+todas las llamadas que aún podrían llegar, incluso si se perdió un
+acuse. Una llamada es elegible cuando coinciden autor y par autenticado,
+el esquema es válido, el autor sigue admitido, el encargo se reconoce y
+la política permite la operación.</p>
+<p>Para el control de <code>VersionedApply</code>, toda aceptación
+conserva la elegibilidad y la respuesta esperada al aplicar si y solo si
+se cumple la condición de <code>DelayedApply.exactCondition</code>.</p>
+<blockquote>
+<p>Si coinciden las revisiones, cada llamada pendiente elegible en
+origen sigue siendo elegible en destino.</p>
+</blockquote>
+<p>La necesidad supone que para cada llamada elegible puede presentarse
+la respuesta positiva exacta del intento original. Con revisiones
+distintas se rechaza todo. Con la misma revisión se pueden conceder
+permisos nuevos sin invalidar los anteriores.</p>
+<p><strong>Qué se conserva de las tres capas.</strong> Usamos como
+política del destino la decisión del canal con los roles vigentes.
+Suponemos que se identifica al autor original y se traduce fielmente la
+llamada al permiso correspondiente. Bajo la condición anterior y las
+tres propiedades de la decisión, cada escritura aceptada tiene al
+aplicar un rol que la permite y ninguna prohibición satisfecha
+(<code>TwinApply.currentRole</code>).</p>
+<p>La prueba compara dos vistas. No demuestra cómo obtiene una réplica
+aislada la vista vigente, cómo convergen las copias ni cómo se evita
+duplicar un efecto. Si la usuaria recupera el permiso y se reutiliza la
+revisión 10, la respuesta inicial puede volver a valer
+(<code>DelayedApply.readmission</code>). Invalidar para siempre el
+intento anterior exige una garantía adicional.</p>
+</section>
+<section id="twin-supuestos-y-límites" class="level2">
+<h2>Supuestos y límites</h2>
+<ul>
+<li><p><strong>Un solo canal.</strong> El modelo tiene a lo sumo un
+canal abierto, y abrir otro lo reemplaza. Los enunciados no dicen nada
+de varios canales del mismo usuario.</p></li>
+<li><p><strong>Sin tiempo.</strong> No hay reloj ni plazos. «Sin cota»
+quiere decir que la cantidad de efectos vencidos no está limitada, no
+que duren para siempre.</p></li>
+<li><p><strong>Identidad fijada al abrir.</strong> En todas las
+configuraciones el canal recuerda quién lo abrió y nunca vuelve a
+comprobarlo. Si la identidad del par cambia con el canal abierto, el
+modelo no lo ve.</p></li>
+<li><p><strong>Roles planos.</strong> No hay jerarquía de roles ni roles
+activados por sesión. Las reglas no cambian durante la
+ejecución.</p></li>
+<li><p><strong>Decidir y hacer, en un paso.</strong> El efecto se
+registra en el mismo paso en que se comprueba el mensaje. Una escritura
+que queda pendiente entre la decisión y el efecto es otra capa, que este
+modelo no tiene.</p></li>
+<li><p><strong>Contador honesto.</strong> El contador lo lleva quien
+cambia los roles y lo lee quien recibe el mensaje, sin demora. Un
+contador que llega tarde a quien controla vuelve a abrir el problema. El
+contador no se reinicia ni se reutiliza.</p></li>
+<li><p><strong>Las tres propiedades son hipótesis.</strong> No
+demostramos que ningún motor real las cumpla para reglas de esta
+forma.</p></li>
+<li><p><strong>El bit de auditoría mide contra la misma
+decisión.</strong> Dice si el efecto coincide con lo que la decisión
+responde en ese paso. No dice que la política sea la correcta, ni que el
+rechazo se haya comunicado, ni que se deshaga un efecto
+anterior.</p></li>
+</ul>
+</section>
+<section id="twin-qué-haría-falta-para-que-esto-guíe-software-real"
+class="level2">
+<h2>Qué haría falta para que esto guíe software real</h2>
+<p>Este borrador no propone un diseño. Si más adelante se quiere usar
+como guía, harían falta al menos cinco cosas, ninguna hecha:</p>
+<ol>
+<li><p><strong>Poner un motor en lugar del parámetro.</strong> Mostrar
+que la decisión elegida cumple las tres propiedades para reglas con
+forma de rol. Con Cedar, eso significa relacionar sus teoremas con
+nuestras hipótesis, y hoy su especificación y nuestras pruebas usan
+versiones distintas de Lean.</p></li>
+<li><p><strong>Comparar el modelo con el programa.</strong> El modelo es
+una función ejecutable, así que puede servir de respuesta de referencia:
+mismas entradas generadas al modelo y al programa, y comparar. Eso daría
+evidencia sobre las entradas probadas, nunca una prueba.</p></li>
+<li><p><strong>Varios canales, jerarquía de roles y plazos.</strong>
+Cada uno cambia algún enunciado.</p></li>
+<li><p><strong>La capa que falta.</strong> Unir este modelo con el de
+escrituras pendientes, donde el efecto ocurre después de la
+decisión.</p></li>
+<li><p><strong>Una especificación aprobada</strong> antes de cualquier
+implementación.</p></li>
+</ol>
+<p>Un revisor volvió a compilar los cuatro resultados de corte y
+reanudación y cotejó los enunciados con el texto. Nadie hizo todavía una
+lectura para romperlos.</p>
+</section>
+<section id="twin-alcance-y-pruebas" class="level2 unnumbered">
+<h2 class="unnumbered">Alcance y pruebas</h2>
+<p>Son borradores de investigación sobre modelos abstractos. No
+reivindicamos novedad científica. De los 31 resultados de los tres
+artículos, 16 eran conocidos, 12 aplican principios conocidos a estos
+modelos y en 3 casos no encontramos el enunciado exacto en las fuentes
+leídas. Esa ausencia no acredita prioridad. Las pruebas no verifican una
+implementación.</p>
+<p><a
+href="https://github.com/mr-pinpin/data-bastion-lean-lab-public/blob/main/papers/TwinCut.lean">Consultar
+el modelo en Lean</a> y <a
+href="https://github.com/mr-pinpin/data-bastion-lean-lab-public/tree/main/papers">las
+instrucciones para repetir las pruebas</a>.</p>
+</section></article></main>
+<footer><a href="#inicio">Volver al inicio</a><a href="../../panorama/index.html">Los tres borradores</a></footer>
+</body></html>
