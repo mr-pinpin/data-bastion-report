@@ -364,6 +364,18 @@ dos teoremas hablan del mensaje siguiente.
 nueva, ninguna secuencia de mensajes, altas, bajas y cierres vuelve a
 producir un efecto. El modelo no dice que alguien reabra, ni que al
 reabrir el permiso siga.</p>
+<p><a
+href="https://profsandhu.com/~profsand/confrnc/misconf/dbsec19-ms.pdf#page=8">Shakarami
+y Sandhu (2019)</a>, §§4.2–4.4 y 5, ya mostraron que actualizar un
+atributo puede evitar el rechazo de un acceso permitido. Es un
+antecedente directo de <code>refreshExact</code> y
+<code>refreshKeepsWork</code>. En su modelo, varias autoridades aportan
+atributos a un único punto de decisión por solicitud. Aquí estudiamos un
+canal ya abierto con un contador por usuario. En Lean comprobamos que
+renovar la decisión cuando cambia el contador produce el mismo registro
+de efectos que decidir en cada mensaje. También contamos las consultas
+que hace cada estrategia. El trabajo de 2019 compara los costos de forma
+cualitativa.</p>
 <p>Entre las dos exactas la diferencia es cuántas veces se consulta la
 decisión. <code>Twin</code> no lo cuenta, y su cuarta configuración no
 guarda la respuesta nueva: tras un cambio, cada mensaje posterior vuelve
